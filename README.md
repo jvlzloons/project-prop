@@ -1,0 +1,367 @@
+<div align="center">
+
+# 📊 Prop Firm EV & Maximization Plan
+
+**Expectancy analysis of 130 live trades across two The5ers accounts — and what to do about it.**
+
+[![Trades](https://img.shields.io/badge/trades-130_raw_·_118_unique-1f6feb?style=for-the-badge)](#-the-data)
+[![Expectancy](https://img.shields.io/badge/expectancy-%2B0.23R-2ea043?style=for-the-badge)](#-the-verdict)
+[![Profit Factor](https://img.shields.io/badge/profit_factor-1.50-2ea043?style=for-the-badge)](#-the-verdict)
+[![Significance](https://img.shields.io/badge/p_value-0.060-d29922?style=for-the-badge)](#-is-the-edge-real)
+[![Verdict](https://img.shields.io/badge/verdict-PROBABLE_EDGE-d29922?style=for-the-badge)](#-the-verdict)
+
+`Apr 1 – Jul 16 2025` · `The5ers #25185547 + #25260145` · every figure reproducible via `python3 src/report.py`
+
+</div>
+
+---
+
+## 🎯 The Verdict
+
+> **Yes — there is an edge. No — it is not yet proven. And the edge was never the problem.**
+
+The strategy makes money: **+$1,209** across 118 unique signals, profit factor **1.50**, expectancy **+0.23R per trade**. But the 95% confidence interval on that expectancy is **[−0.05R, +0.52R]** — it *touches zero*. On this sample you cannot rule out that the edge is luck.
+
+Two things change that conclusion:
+
+| | Finding | Effect |
+|:--|:--|:--|
+| ✅ | The edge **concentrates in EUR/USD and GBP/USD** | Filtered PF **2.25**, expectancy **+0.48R**, p=**0.008**, CI **excludes zero** |
+| 🚨 | Risk-per-trade was **doubled mid-sample** | Same edge, but P(pass) collapses **92% → 59%** |
+
+**The blow-up risk in this account is not the strategy. It is the position sizing.**
+
+```
+Edge quality  ████████████░░░░░░░░  probable, not proven
+Trade selection ██████████████████░░  strong — majors carry everything
+Risk sizing   ████░░░░░░░░░░░░░░░░  the actual problem
+```
+
+---
+
+## 📁 The Data
+
+| Account | Trades | Window | Net P&L | Win rate | Profit factor | Max drawdown |
+|:--|--:|:--|--:|--:|--:|--:|
+| **A** `#25185547` | 63 | Apr 1 → Jun 5 | **+$551.41** | 38.1% | 1.48 | $265.84 |
+| **B** `#25260145` | 67 | Apr 24 → Jul 16 | **+$588.62** | 37.3% | 1.37 | $438.60 |
+| **Unique signals** | **118** | Apr 1 → Jul 16 | **+$1,208.74** | 39.0% | **1.50** | $282.34 |
+
+### ⚠️ The two accounts are not two samples
+
+12 trade pairs open on the same symbol, same side, within 60 seconds, at **identical lot sizes**. Paired P&L correlation is **r = 0.999**.
+
+<div align="center">
+
+```
+Account A  ─┬─ 04-25 GBPUSD Sell  −$26.40 ─┐
+Account B  ─┴─ 04-25 GBPUSD Sell  −$26.40 ─┘   identical
+
+Account A  ─┬─ 05-30 AUDUSD Sell +$103.49 ─┐
+Account B  ─┴─ 05-30 AUDUSD Sell +$103.49 ─┘   identical
+```
+
+</div>
+
+These are **mirrored signals, not diversification**. Running both accounts multiplies the payout and multiplies the loss — it does nothing to the probability of losing everything at once. Throughout this analysis the duplicates are collapsed to **118 unique signals** so the edge is not double-counted.
+
+> 💡 **Reconciliation check:** every one of the 130 trades was repriced from entry/exit/lots using contract specs, and reproduces the broker's booked P&L to **within one cent**. Run `python3 tests/test_model.py`. The R denominator is trustworthy.
+
+---
+
+## 🔬 Is The Edge Real?
+
+Expectancy in R-multiples, with the risk unit taken from the local median realised loss (the export only carries the *final* stop — roughly a third have been trailed past entry, so initial risk cannot be read off the price columns).
+
+| Sample | n | Mean R | 95% CI | p (one-sided) | SQN | Verdict |
+|:--|--:|--:|:--:|--:|--:|:--|
+| Account A alone | 63 | +0.20R | [−0.17, +0.59] | 0.162 | 1.00 | ❌ not significant |
+| Account B alone | 67 | +0.17R | [−0.19, +0.55] | 0.182 | 0.91 | ❌ not significant |
+| **All unique signals** | **118** | **+0.23R** | **[−0.05, +0.52]** | **0.060** | 1.44 | ⚠️ **borderline** |
+| **Filtered** (majors, no 08:00 UTC) | **76** | **+0.48R** | **[+0.11, +0.87]** | **0.008** | 2.45 | ✅ **significant** |
+
+**What this means in plain terms.** At the raw level the strategy needs roughly **131 trades** to reach p<0.05 at its observed effect size, and **~299 trades** for 80% statistical power. You have 118. You are about 40% of the way to knowing whether this works.
+
+<details>
+<summary><b>⚖️ The honest caveat on that p = 0.008</b> (click to expand)</summary>
+
+<br>
+
+The filter was **chosen by looking at this data**. That is selection bias, and the nominal p-value overstates the evidence. Across 5 symbols and 11 hour-buckets there were ~16 implicit tests; a conservative Bonferroni adjustment pushes p ≈ 0.008 × 16 ≈ **0.13**, which is *not* significant.
+
+The reason to believe the filter anyway is not the p-value — it is **out-of-sample consistency**, below. The filter was fitted on the first half and it held on the second half, and the losing symbols lose in *both* halves independently. That is much harder to fake than a single p-value.
+
+**Correct posture: treat the edge as probable, not established. Size for the possibility that it is smaller than it looks.**
+
+</details>
+
+---
+
+## 🧪 Walk-Forward Test
+
+Split at the midpoint (59 signals each). Filters fitted on the first half, tested blind on the second.
+
+| Configuration | In-sample PF | Out-of-sample PF | Held up? |
+|:--|--:|--:|:--:|
+| Everything | 1.32 | 1.62 | — |
+| Drop AUD/CAD/NZD | 1.60 | **2.08** | ✅ |
+| Drop 08:00 UTC entries | 1.56 | **1.91** | ✅ |
+| **Drop both** | **1.82** | **2.56** | ✅ |
+
+Per-symbol, in each half independently:
+
+| Symbol | First half | Second half | Consistent? |
+|:--|--:|--:|:--:|
+| **EURUSD** | PF 2.58 (n=22) | PF 2.22 (n=23) | ✅ profitable in both |
+| **GBPUSD** | PF 0.95 (n=18) | PF 1.89 (n=19) | ➖ mixed, net positive |
+| AUDUSD | PF 0.00 (n=3) | PF 0.66 (n=6) | ❌ negative in both |
+| USDCAD | PF 0.81 (n=6) | PF 0.56 (n=4) | ❌ negative in both |
+| NZDUSD | PF 0.90 (n=7) | PF 1.03 (n=7) | ❌ flat in both |
+
+> The second half was a better period overall (PF 1.32 → 1.62), so some of the improvement is regime, not skill. But **the minors lose in both halves separately** — that is a consistent drag, not a fitted artefact.
+
+---
+
+## 🔍 Where The Money Actually Comes From
+
+### By instrument
+
+| Symbol | n | Net P&L | Win rate | PF | |
+|:--|--:|--:|--:|--:|:--|
+| **EURUSD** | 45 | **+$1,137.70** | 49% | **2.35** | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| **GBPUSD** | 37 | **+$348.44** | 38% | 1.50 | 🟩🟩🟩 |
+| NZDUSD | 14 | −$3.84 | 36% | 0.99 | ⬜ |
+| USDCAD | 10 | −$70.49 | 20% | 0.67 | 🟥 |
+| AUDUSD | 9 | −$126.57 | 33% | 0.46 | 🟥 |
+
+**EUR/USD alone produces 94% of the net profit.** The three minors combined cost **−$200.90** across 33 trades.
+
+### By direction
+
+| Side | n | Net P&L | Win rate | PF |
+|:--|--:|--:|--:|--:|
+| **Buy** | 68 | +$1,046.08 | 43% | **1.77** |
+| Sell | 50 | +$162.66 | 34% | 1.15 |
+
+Longs carry the edge. Shorts are barely above break-even — consistent with a trend-following system operating in a period of broad USD weakness. **Do not read this as "stop shorting"**; read it as *the short side is unproven and should be sized smaller until it has a track record.*
+
+### By hold time — read this one carefully
+
+| Duration | n | Net P&L | Win rate | PF |
+|:--|--:|--:|--:|--:|
+| 0–15 min | 27 | **−$335.89** | 26% | 0.60 |
+| 15–60 min | 52 | −$57.93 | 29% | 0.95 |
+| 1–4 h | 31 | **+$1,244.05** | 61% | 4.20 |
+| 4–24 h | 7 | +$407.87 | 71% | 15.83 |
+
+> ### 🚫 This is **not** a tradeable filter
+>
+> Hold time is an **outcome**, not a decision. A trade that hits a tight stop closes quickly *by definition* — so "short trades lose" is partly circular. You cannot filter on it, because you do not know the duration when you enter.
+>
+> **What it actually diagnoses:** stops are too tight relative to intraday noise. A large fraction of positions are being knocked out early and then the level works anyway. The actionable version is **stop placement and entry timing**, not a holding-period rule.
+>
+> This is the single most common way a promising backtest turns into a losing live account. It is flagged here so it does not get built into the plan.
+
+---
+
+## 🚨 The Real Problem: Position Sizing
+
+Both accounts **roughly doubled risk-per-trade mid-sample**. The step is unmistakable in the realised-loss series:
+
+```
+Account A     ~$26 losses ────────────► ~$52 losses      (×2.03, Apr 25)
+Account B     ~$27 losses ────────────► ~$52 losses      (×1.96, May 28)
+```
+
+| Account | Break | Risk step | Cumulative P&L at the step | Max DD before | Max DD after |
+|:--|:--|--:|--:|--:|--:|
+| A | Apr 25 | ×2.03 | +$139.30 | $145.70 | **$265.84** |
+| B | May 28 | ×1.96 | **+$16.19** | $145.51 | **$384.84** |
+
+**Account B doubled its risk while the account was essentially flat**, then ran to a −$201 drawdown. That is the opposite of fixed-fractional sizing, which shrinks after losses. Expectancy per trade did improve afterwards (+$0.77 → +$12.44) — but drawdown grew **2.6×**, and drawdown is what ends a prop account.
+
+### What that drawdown means against prop limits
+
+| | Worst day | Max drawdown | On a $5K account | On a $10K account |
+|:--|--:|--:|:--|:--|
+| Account A | −$110.68 | $265.84 | 2.2% day / **5.3% DD** ⚠️ | 1.1% / 2.7% ✅ |
+| Account B | −$168.33 | $438.60 | **3.4% day** ❌ / **8.8% DD** ❌ | 1.7% / 4.4% ✅ |
+
+> 📌 **Account size is inferred, not given.** Loss sizes of ~$26 → ~$52 map cleanly to **0.5% → 1.0% of a $5,000 account**. If that is right, **Account B would have breached both a 3% daily limit and a 6% max-drawdown limit** — the strategy was profitable and the account would still have been lost. On a $10K account both survive comfortably. **Confirm your account size and program limits before applying the plan below.**
+
+---
+
+## 🎲 Monte Carlo: What Sizing Actually Buys You
+
+20,000 simulated challenge attempts. R-multiples resampled from the live distribution; trades grouped into days using the real per-day counts (mean 2.15, max 5).
+
+### Rule set A — daily 3% / max 6% / target 8%
+
+| Risk/trade | ✅ P(pass) | 💥 Daily bust | 💥 Max-DD bust | Median days |
+|--:|--:|--:|--:|--:|
+| 0.25% | **99.1%** | 0.0% | 0.7% | 59 |
+| **0.50%** | **92.5%** | 0.0% | 7.5% | 27 |
+| 0.75% | 78.2% | 7.3% | 14.4% | 15 |
+| **1.00%** ← *as traded* | **58.8%** | 27.6% | 13.7% | 8 |
+| 1.50% | 39.7% | 52.2% | 8.1% | 4 |
+| 2.00% | 38.5% | 52.1% | 9.4% | 3 |
+
+### Same edge, filtered to majors
+
+| Risk/trade | ✅ P(pass) | 💥 Daily bust | 💥 Max-DD bust | Median days |
+|--:|--:|--:|--:|--:|
+| 0.25% | **100.0%** | 0.0% | 0.0% | 30 |
+| **0.50%** | **99.5%** | 0.0% | 0.5% | 15 |
+| **0.75%** | **94.5%** | 3.1% | 2.5% | 10 |
+| 1.00% | 80.9% | 15.1% | 4.1% | 7 |
+| 1.50% | 59.9% | 35.8% | 4.3% | 3 |
+
+<div align="center">
+
+**Nothing about the strategy changed between these rows. Only the size did.**
+
+```
+0.50% risk   ██████████████████░░  92.5% pass
+0.75% risk   ███████████████░░░░░  78.2% pass
+1.00% risk   ███████████░░░░░░░░░  58.8% pass   ← what was actually traded
+1.50% risk   ███████░░░░░░░░░░░░░  39.7% pass
+```
+
+</div>
+
+### The binding constraint flips
+
+At low risk, the **max-drawdown** limit is what gets you. Above ~0.75%, the **daily** limit takes over — because 5 trades × 1.0% can exceed a 3% daily cap in a single session. This is why the guardrails below matter only at the wrong size.
+
+---
+
+## 🛡️ Guardrails: A Patch, Not A Fix
+
+Self-imposed rules, tested at both sizings on rule set A:
+
+| Config | At **1.00%** risk | At **0.50%** risk |
+|:--|--:|--:|
+| No guardrails | 58.8% | 92.5% |
+| Daily stop at −2R | **73.1%** `+14.3` | 92.5% `+0.0` |
+| Max 2 trades/day | **76.6%** `+17.8` | 92.9% `+0.4` |
+| Daily stop −2R + max 2/day | **76.6%** `+17.8` | 92.9% `+0.4` |
+
+> **The finding that matters:** guardrails add ~18 points at 1.0% risk and **nothing at 0.5%**. They are a substitute for correct sizing, not a complement to it. At the right size you cannot hit the daily limit in the first place.
+>
+> Note also that the daily stop *converts* daily busts into max-DD busts (27.6% → 5.1% daily, but 13.7% → 21.8% max-DD). It buys survival within the day at the cost of a slower bleed. **Fix the size first.**
+
+---
+
+## 📋 The Maximization Plan
+
+```mermaid
+flowchart TD
+    A["118 signals<br/>+0.23R · PF 1.50 · p=0.060<br/>edge probable, not proven"] --> B{"Step 1<br/>Cut the drag"}
+    B -->|"drop AUD/CAD/NZD<br/>drop 08:00 UTC"| C["76 signals<br/>+0.48R · PF 2.25<br/>CI excludes zero"]
+    C --> D{"Step 2<br/>Size for survival"}
+    D -->|"0.50% per trade<br/>not 1.00%"| E["P pass 99.5%<br/>median 15 days"]
+    E --> F{"Step 3<br/>Cap the day"}
+    F -->|"max 3 trades/day<br/>daily stop −2R"| G["Daily-limit bust ≈ 0%"]
+    G --> H{"Step 4<br/>Stop mirroring"}
+    H -->|"stagger or de-correlate<br/>the second account"| I["Real diversification<br/>not doubled exposure"]
+    I --> J["Step 5<br/>Re-test at 300 trades<br/>then scale risk"]
+
+    style A fill:#3d2b1f,stroke:#d29922,color:#f0f6fc
+    style C fill:#1b3a2a,stroke:#2ea043,color:#f0f6fc
+    style E fill:#1b3a2a,stroke:#2ea043,color:#f0f6fc
+    style G fill:#1b3a2a,stroke:#2ea043,color:#f0f6fc
+    style I fill:#1b3a2a,stroke:#2ea043,color:#f0f6fc
+    style J fill:#12283d,stroke:#1f6feb,color:#f0f6fc
+```
+
+### Step 1 — Trade the majors only 🥇
+
+Restrict to **EUR/USD and GBP/USD**. Drop AUD/USD, USD/CAD, NZD/USD.
+
+- Removes 33 trades that cost **−$200.90**
+- Lifts PF **1.50 → 2.25**, expectancy **+0.23R → +0.48R**
+- Held out-of-sample; the minors lose in both halves independently
+- **Caveat:** n=9/10/14 per minor is small. This is a *reduce-and-monitor* call, not a permanent ban. Re-test each at 30+ trades.
+
+### Step 2 — Fix the size 🎯 **(highest impact action)**
+
+| | Recommended |
+|:--|:--|
+| **Risk per trade** | **0.50% of initial balance** — fixed, not scaled to recent P&L |
+| At 0.5% filtered | **99.5% pass probability**, median 15 days |
+| At 0.5% unfiltered | 92.5% pass probability, median 27 days |
+| Never exceed | **0.75%** until 300+ trades confirm the edge |
+
+Kelly on the observed edge is **13%** (25% filtered). **Ignore it.** Kelly assumes the edge is known exactly; here the CI touches zero, and the sample contains an **8-trade losing streak**. Even quarter-Kelly would be reckless against a 6% drawdown limit. The prop firm's drawdown rule binds long before Kelly does — size to the rule, not the formula.
+
+### Step 3 — Cap the day 🚦
+
+- **Maximum 3 trades per day** (live max was 5)
+- **Hard stop at −2R on the day** — close the platform
+- At 0.5% risk these cost nothing in pass probability and eliminate daily-limit busts entirely
+
+### Step 4 — Stop mirroring the accounts 🔀
+
+Currently both accounts trade identical signals at identical size (r = 0.999). That is **one bet with two invoices**. Options, best first:
+
+1. **Run one account properly** and bank the second challenge fee
+2. **Stagger by instrument** — EUR/USD on one, GBP/USD on the other
+3. **Stagger by size** — 0.5% on one, 0.25% on the other, so one survives a bad run
+
+### Step 5 — Earn the right to scale 📈
+
+Do **not** increase risk after a winning week — that is exactly what preceded Account B's drawdown. Scale only on evidence:
+
+| Milestone | Action |
+|:--|:--|
+| 118 trades *(today)* | 0.50% risk, majors only |
+| 200 trades, CI still above zero | hold 0.50%, review filters |
+| **300 trades**, p<0.05 sustained | consider 0.75% |
+| 500 trades, PF > 1.8 sustained | consider 1.00% |
+
+---
+
+## ⚠️ Limitations
+
+- **118 unique signals is a small sample.** ~299 are needed for 80% power at the observed effect size. Every conclusion here is provisional.
+- **3.5 months, one regime.** April–July 2025 was broadly USD-weak, and the book is 58% long. The short side is untested in a favourable environment.
+- **Filters are partly in-sample.** They survived a walk-forward split, but that split has only 59 trades per side.
+- **Account size is inferred** from loss clustering, not stated. The percentage figures depend on it.
+- **Prop firm rules are modelled generically.** The three rule sets bracket common configurations; verify your program's actual daily limit, drawdown basis (static vs trailing), and target before acting.
+- **No slippage or spread widening beyond what is already in the fills.** Live execution during news can be worse.
+
+---
+
+## 🔧 Reproducing This
+
+```bash
+python3 tests/test_model.py     # verify P&L model against broker figures
+python3 src/report.py           # regenerate results.json
+python3 src/analyze.py          # raw analysis dump
+```
+
+| File | Purpose |
+|:--|:--|
+| `src/instruments.py` | Contract specs, pip values, planned-risk calculation |
+| `src/loader.py` | CSV parsing and normalisation |
+| `src/stats.py` | t-tests, bootstrap CIs, drawdown, Kelly, SQN — no dependencies |
+| `src/montecarlo.py` | Prop-firm rule simulation with guardrails |
+| `src/analyze.py` | Edge, segmentation, regime detection, dedup |
+| `src/report.py` | Builds `results.json` |
+| `tests/test_model.py` | Reconciliation and primitive checks |
+
+Pure Python 3 standard library. No dependencies.
+
+---
+
+<div align="center">
+
+### Bottom line
+
+**The edge is probably real and it lives in EUR/USD and GBP/USD.**
+**The sizing is what would have cost you the account.**
+**Cut the minors, halve the risk, cap the day — the strategy does the rest.**
+
+<sub>Analysis is descriptive, not financial advice. Past results do not guarantee future performance.</sub>
+
+</div>

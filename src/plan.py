@@ -3,9 +3,8 @@
     python3 src/plan.py            # writes plan_results.json
     python3 src/plan.py --print    # human-readable
 
-Prices below are PLACEHOLDERS. Replace PRICES with The5ers' actual current
-figures before acting on any of this -- the ranking logic holds regardless,
-but the dollar outputs scale directly with what you actually pay.
+$25K @ $176 is a confirmed The5ers price. The other rows are scaled from it
+at ~$7.04 per $1K of account and are still estimates -- verify before acting.
 """
 
 import json
@@ -21,8 +20,9 @@ MINORS = {"AUDUSD", "USDCAD", "NZDUSD"}
 DEAD_HOUR = 8
 START, DEADLINE = date(2026, 9, 6), date(2026, 12, 31)
 
-PRICES = [(5000, 39), (10000, 79), (20000, 149), (40000, 289)]
-BUDGET = 320.0
+# (account size, price). $25K/$176 confirmed; the rest scaled from that anchor.
+PRICES = [(10000, 79), (20000, 141), (25000, 176), (40000, 282), (50000, 352)]
+BUDGET = 400.0
 MIN_PAYOUT_CASH = 150.0
 SPLIT = 0.80
 PAYOUT_THRESHOLD = 0.03

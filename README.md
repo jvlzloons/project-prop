@@ -323,14 +323,14 @@ Do **not** increase risk after a winning week — that is exactly what preceded 
 
 ---
 
-# 🚀 Campaign Plan — $320 → 31 Dec 2026
+# 🚀 Campaign Plan — $400 → 31 Dec 2026
 
 <div align="center">
 
-[![Budget](https://img.shields.io/badge/budget-%24320-1f6feb?style=for-the-badge)](#-campaign-plan--320--31-dec-2026)
+[![Budget](https://img.shields.io/badge/budget-%24400-1f6feb?style=for-the-badge)](#-campaign-plan--400--31-dec-2026)
 [![Horizon](https://img.shields.io/badge/horizon-84_trading_days-1f6feb?style=for-the-badge)](#%EF%B8%8F-the-clock)
 [![Stand flat](https://img.shields.io/badge/stand_flat_at_3%25-NO-da3633?style=for-the-badge)](#-should-you-stand-flat-at-3)
-[![Setup](https://img.shields.io/badge/EU_%2B_GU_only-1.5%25_risk-2ea043?style=for-the-badge)](#-recommended-configuration)
+[![Buy](https://img.shields.io/badge/buy-2_%C3%97_%2425K_%40_%24176-2ea043?style=for-the-badge)](#-what-to-buy-with-320)
 
 `static drawdown` · `EU + GU only` · `3% payout target` · `$150 min after 80% split` · `14-day cycles`
 
@@ -407,24 +407,34 @@ Dropping back under 3% does not destroy the money either. Profit stays in the ac
 
 </details>
 
-## 💰 What To Buy With $320
+## 💰 What To Buy With $400
 
-⚠️ **Prices below are placeholders — verify The5ers' actual current pricing.** The *ranking* is robust; the dollar figures scale with what you really pay.
+**$25K @ $176 is confirmed pricing.** $400 buys it **exactly twice** with $48 spare — which is precisely the condition the allocation argument turns on.
 
-Expected **net cash by 31 Dec** (payouts minus every fee spent), sequential re-buys on failure:
+### The second attempt pays for itself on the downside alone
 
-| Buy | Attempts | Optimistic | **Planning** | Pessimistic | P(get funded) | p10 |
-|:--|--:|--:|--:|--:|--:|--:|
-| 8 × $5K @ $39 | 8 | $3,029 | $1,221 | $306 | 97% | $144 |
-| 4 × $10K @ $79 | 4 | $6,082 | $2,413 | $580 | 97% | $288 |
-| **2 × $20K @ $149** | **2** | **$11,956** | **$4,902** | **$1,203** | **93%** | **$390** |
-| 1 × $40K @ $289 | 1 | $22,913 | $9,110 | $2,026 | **80%** | **−$289** |
+| Budget | Attempts | Mean net | p10 (bad case) | P(funded) |
+|:--|--:|--:|--:|--:|
+| $176 | 1 | $5,737 | **−$176** | 80% |
+| **$400** | **2** | **$6,108** | **+$435** | **93%** |
 
-*(1.5% risk. Optimistic = full measured +0.48R; Planning = half; Pessimistic = quarter.)*
+The second copy costs **$176** and moves the bad case by **$611**. You are buying insurance priced below what it pays out.
 
-**The $40K has the highest expected value in every scenario and the worst downside in every scenario** — one attempt, no retry, and a p10 of losing the entire $289. The $20K keeps a second attempt in reserve for ~40% of the EV give-up.
+### Every allocation $400 can buy
 
-> 🎯 **Recommendation: two attempts, not one.** With an edge measured on 76 trades, the retry option is worth more than the extra account size. Buy the largest account you can afford **twice** — on these placeholder prices that is $20K; at real prices, whatever size lets you fail once and go again.
+| Buy | Attempts | Mean net | p10 | P(funded) | P(profit) |
+|:--|--:|--:|--:|--:|--:|
+| 5 × $10K *(est.)* | 5 | $2,431 | $310 | 97% | 94% |
+| 2 × $20K *(est.)* | 2 | $4,886 | $348 | 93% | 91% |
+| **2 × $25K @ $176** | **2** | **$6,108** | **$435** | **93%** | **91%** |
+| 1 × $40K *(est.)* | 1 | $9,179 | **−$282** | 80% | 79% |
+| 1 × $50K *(est.)* | 1 | $11,474 | **−$352** | 80% | 79% |
+
+*(1.5% risk, planning case. Only the $25K price is confirmed; others scaled at ~$7.04/$1K.)*
+
+> 🎯 **Yes — start with the $25K, and treat the second $176 as committed, not spare.** The $40K and $50K have higher means and *negative* 10th percentiles: one attempt, and roughly a one-in-five chance of ending the year having spent the fee for nothing. $25K is the largest account you can afford to fail at once.
+
+**At $25K the $150 minimum stops mattering** — it needs 0.75% profit and your 3% target pays $600 net. The $5K trap below is off the table at this size.
 
 ## 🎲 Reality Check On These Numbers
 
@@ -448,7 +458,7 @@ Every campaign simulation draws a **bootstrap resample of your 76 trades once pe
 | Decision | Setting | Why |
 |:--|:--|:--|
 | **Instruments** | EUR/USD + GBP/USD only | 3.3× annual payout at a quarter of the blow-up risk vs all pairs |
-| **Account** | Largest you can buy **twice** | Retry option beats size when the edge has 76 observations |
+| **Account** | **2 × $25K @ $176** | Largest you can afford to fail at once; retry beats size on a 76-trade edge |
 | **Risk/trade** | **1.5%** | Against a deadline, the higher end of your range wins — you need to *reach* 8% before the calendar runs out. See caveat below. |
 | **After +3%** | **Keep trading full size** | Dominates standing flat on mean, median and p10 |
 | **Withdrawals** | Leave ~2% in the account | Nearly doubles annual payout and halves death rate vs withdrawing everything |
@@ -498,7 +508,7 @@ flowchart LR
 | If… | Then |
 |:--|:--|
 | Drawdown turns out to be **trailing** | Standing flat becomes correct — profit buys no cushion |
-| Your account is **$5K** | Real target is 3.75%, not 3%; 3% pays you nothing |
+| Your $25K is a **two-step** evaluation | Same plan, worse odds ($5,088, 88% funded). Apply the 25-day abandon rule to *each* step |
 | Real prices differ from the placeholders | Re-run `python3 src/plan.py` with actual figures |
 | The edge is nearer the **quarter** case | The campaign is roughly break-even; do not add capital |
 | You extend past **31 Dec** | Drop to 0.75–1.0% risk — 1.5% is a sprint setting only |

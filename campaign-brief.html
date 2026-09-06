@@ -206,7 +206,7 @@ footer p{margin:0 0 .5em;max-width:70ch}
 <header class="top">
   <span class="kicker">Campaign brief &middot; 6 Sep &rarr; 31 Dec 2026</span>
   <h1>The 3% Decision</h1>
-  <p class="lede">You asked whether to stand flat once the <b>3% payout target</b> is banked, with 8&ndash;10 days still left in the cycle. Answered below from <b>130 of your own trades</b>, then built out into a full campaign plan for <b>$400</b> of evaluation budget against a hard December deadline.</p>
+  <p class="lede">You asked whether to stand flat once the <b>3% payout target</b> is banked, with 8&ndash;10 days still left in the cycle. Answered below from <b>130 of your own trades</b>, then built out into a full campaign plan, a confirmed account choice, and a <b>hard $528 spending cap</b> against a December deadline.</p>
 </header>
 
 <div class="verdict">
@@ -224,7 +224,7 @@ footer p{margin:0 0 .5em;max-width:70ch}
 
 <div class="strip">
   <div class="stat"><span class="stat-k">Trading days left</span><span class="stat-v">84</span><span class="stat-n">116 calendar days &middot; 8.3 payout cycles</span></div>
-  <div class="stat"><span class="stat-k">Evaluation budget</span><span class="stat-v">$400</span><span class="stat-n">Two $25K attempts at $176, $48 spare</span></div>
+  <div class="stat"><span class="stat-k">Hard spending cap</span><span class="stat-v">$528</span><span class="stat-n">Three $25K attempts &mdash; then stop</span></div>
   <div class="stat"><span class="stat-k">Measured edge</span><span class="stat-v">+0.48R</span><span class="stat-n">EU+GU only &middot; n=76 &middot; plan on half</span></div>
   <div class="stat"><span class="stat-k">Cycle length</span><span class="stat-v">14d</span><span class="stat-n">$150 minimum, post-80% split</span></div>
 </div>
@@ -390,6 +390,62 @@ footer p{margin:0 0 .5em;max-width:70ch}
   <div class="note" style="border-left-color:var(--pass)">
     <p class="eyebrow">Also worth knowing</p>
     <p>At $25K the <strong>$150 minimum stops mattering entirely</strong> &mdash; it needs only <span class="mono">0.75%</span> profit, and you are targeting 3%, which pays <span class="mono">$600</span> net. The whole $5K trap discussed earlier is off the table at this size.</p>
+  </div>
+</section>
+
+<!-- ============ STOP RULE ============ -->
+<section>
+  <div class="sec-head">
+    <p class="eyebrow">The spending cap</p>
+    <h2>Stop at three attempts &mdash; $528</h2>
+    <p>Failing is not only money gone; it is <em>evidence</em>. A cap should be set where the next attempt stops paying for itself, and that point is computable rather than a matter of nerve.</p>
+  </div>
+
+  <figure>
+    <p class="fig-title">What each additional attempt actually adds</p>
+    <p class="fig-sub">Median campaign outcome by spending cap, with the edge drawn from a prior rather than assumed. $25K @ $176, 1.5% risk.</p>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--accent)"></i>median outcome at this cap</span>
+      <span><i class="swatch" style="background:var(--counter)"></i>gain over the previous cap</span>
+    </div>
+    <div class="svg-scroll" id="c-cap"></div>
+    <figcaption><b>The second attempt adds $1,958 to the median. The fourth adds $31.</b> Value collapses because the chance of getting funded <em>at all</em> saturates &mdash; 69% &rarr; 85% &rarr; 92% &rarr; 95%, each attempt buying roughly half of what the last one did, while the fee stays flat at $176.</figcaption>
+  </figure>
+
+  <div class="grid2" style="margin-top:20px">
+    <figure>
+      <p class="fig-title">Two failures should change your mind</p>
+      <p class="fig-sub">Probability the edge is at least half of what was measured, after k consecutive failures.</p>
+      <div class="svg-scroll" id="c-bayes"></div>
+      <figcaption>Two failures are <b>24&times; more likely</b> if you have no edge than if you have the measured one. Belief drops from <b>55%</b> to <b>26%</b>.</figcaption>
+    </figure>
+    <figure>
+      <p class="fig-title">The cap you are buying</p>
+      <p class="fig-sub">Three attempts at $176, $25K account, to 31 Dec.</p>
+      <div class="tbl-wrap" style="border:0;box-shadow:none">
+        <table style="min-width:0">
+          <tbody>
+            <tr><td>Absolute worst case</td><td class="num" style="color:var(--breach);font-weight:600">&minus;$528</td></tr>
+            <tr><td>Chance of that worst case</td><td class="num">8.2%</td></tr>
+            <tr><td>Median outcome</td><td class="num" style="color:var(--accent);font-weight:600">$3,806</td></tr>
+            <tr><td>Chance you end ahead</td><td class="num">67.2%</td></tr>
+            <tr><td>Chance of getting funded</td><td class="num">91.8%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>You are risking <b>$528</b> against a 67% chance of profit and a median near <b>$3,800</b>. That is the trade, stated plainly.</figcaption>
+    </figure>
+  </div>
+
+  <div class="note">
+    <p class="eyebrow">The rule, in one line</p>
+    <p><strong>Buy up to three $25K evaluations. If all three fail, stop for the year and do not buy a fourth.</strong> Not because $528 is a lot of money, but because at that point the evidence says there is an 82% chance your edge is weaker than half of what the backtest measured &mdash; and a fourth attempt buys only three percentage points of additional funding chance.</p>
+  </div>
+
+  <div class="note warn">
+    <p class="eyebrow">The uncomfortable part</p>
+    <p>A <strong>zero-edge trader passes this evaluation 48% of the time.</strong> An 8% target against a 10% drawdown limit, at 1.5% risk, is close to a coin flip for someone with no skill at all.</p>
+    <p style="margin-bottom:0">Two consequences. Failing is weaker evidence against you than it feels &mdash; which is why the cap is three and not one. But <em>passing is also weak evidence for you</em>: getting funded does not confirm the edge, and the real test is whether the funded account still has money in it by December. Do not let a pass talk you into raising risk.</p>
   </div>
 </section>
 
@@ -894,6 +950,94 @@ footer p{margin:0 0 .5em;max-width:70ch}
           {size:10.5,weight:600,fill:"var(--breach)",anchor:"middle"}));
       }
     });
+  })();
+
+  /* ---------- 10. spending cap ---------- */
+  (function(){
+    var data=[
+      {k:"1 attempt",sp:176,m:1275,d:null,f:68.8},
+      {k:"2 attempts",sp:352,m:3233,d:1958,f:84.5},
+      {k:"3 attempts",sp:528,m:3779,d:546,f:91.5,best:true},
+      {k:"4 attempts",sp:704,m:3810,d:31,f:94.9,dead:true},
+      {k:"5 attempts",sp:880,m:3853,d:43,f:96.2,dead:true}
+    ];
+    var W=1060,H=330,L=132,R=196,T=30,B=46;
+    var s=svg("c-cap",W,H);
+    var pw=W-L-R,max=4400;
+    var x=function(v){return L+v/max*pw;};
+    [0,1000,2000,3000,4000].forEach(function(g){
+      s.appendChild(el("line",{x1:x(g),y1:T-8,x2:x(g),y2:H-B,stroke:"var(--grid)","stroke-width":1}));
+      s.appendChild(txt(x(g),H-B+18,g?("$"+(g/1000)+"k"):"$0",{anchor:"middle",size:10,fill:"var(--ink-3)"}));
+    });
+    var rowH=(H-T-B)/data.length,bh=26;
+    data.forEach(function(d,i){
+      var cy=T+i*rowH+rowH/2;
+      s.appendChild(txt(L-14,cy-4,d.k,{anchor:"end",size:12,weight:d.best?600:500,
+        fill:"var(--ink)",base:"middle"}));
+      s.appendChild(txt(L-14,cy+12,"$"+d.sp+" · "+d.f+"% funded",{anchor:"end",size:9.5,
+        fill:"var(--ink-3)",base:"middle"}));
+      var base=d.d?d.m-d.d:d.m;
+      var r=el("rect",{x:L,y:cy-bh/2,width:Math.max(2,x(base)-L),height:bh,rx:4,
+        fill:d.best?"var(--accent)":"var(--ink-3)",opacity:d.best?1:.5,
+        stroke:"var(--surface)","stroke-width":2});
+      hit(r,"<b>"+d.k+"</b><br>max spend &nbsp;$"+d.sp+"<br>median &nbsp;"+money(d.m)+
+        "<br>P(funded) &nbsp;"+d.f+"%");
+      s.appendChild(r);
+      if(d.d){
+        var g=el("rect",{x:x(base),y:cy-bh/2,width:Math.max(2,x(d.m)-x(base)),height:bh,rx:4,
+          fill:"var(--counter)",stroke:"var(--surface)","stroke-width":2});
+        hit(g,"<b>gain from attempt "+(i+1)+"</b><br>"+money(d.d)+" added to the median"+
+          (d.dead?"<br><b>not worth $176</b>":""));
+        s.appendChild(g);
+      }
+      s.appendChild(txt(x(d.m)+12,cy+1,money(d.m),{size:12,weight:600,
+        fill:d.best?"var(--accent)":"var(--ink-2)",base:"middle"}));
+      if(d.d)s.appendChild(txt(x(d.m)+82,cy+1,(d.dead?"only ":"")+"+"+money(d.d).replace("$","$"),
+        {size:10.5,weight:600,fill:d.dead?"var(--breach)":"var(--counter)",base:"middle",
+         fam:'"IBM Plex Sans",sans-serif'}));
+    });
+    s.appendChild(el("line",{x1:L,y1:T-8,x2:L,y2:H-B,stroke:"var(--rule-2)","stroke-width":1}));
+    var cy3=T+2*rowH+rowH/2+rowH/2+3;
+    s.appendChild(el("line",{x1:L,y1:cy3,x2:W-R+60,y2:cy3,stroke:"var(--breach)",
+      "stroke-width":1.5,"stroke-dasharray":"6 4"}));
+    s.appendChild(txt(W-R+60,cy3-8,"STOP HERE — $528 spent",
+      {size:10.5,weight:600,fill:"var(--breach)",anchor:"end",fam:'"IBM Plex Sans",sans-serif'}));
+  })();
+
+  /* ---------- 11. posterior collapse ---------- */
+  (function(){
+    var data=[{k:0,v:55.0},{k:1,v:38.0},{k:2,v:25.9},{k:3,v:17.4},{k:4,v:11.4}];
+    var W=506,H=270,L=48,R=30,T=24,B=52;
+    var s=svg("c-bayes",W,H);
+    var pw=W-L-R,ph=H-T-B;
+    var x=function(i){return L+i/(data.length-1)*pw;};
+    var y=function(v){return T+ph-(v/60)*ph;};
+    [0,15,30,45,60].forEach(function(g){
+      s.appendChild(el("line",{x1:L,y1:y(g),x2:L+pw,y2:y(g),stroke:"var(--grid)","stroke-width":1}));
+      s.appendChild(txt(L-9,y(g)+4,g+"%",{anchor:"end",size:10,fill:"var(--ink-3)"}));
+    });
+    var d=data.map(function(p,i){return (i?"L":"M")+x(i)+" "+y(p.v)}).join(" ");
+    s.appendChild(el("path",{d:d+" L "+x(data.length-1)+" "+(T+ph)+" L "+L+" "+(T+ph)+" Z",
+      fill:"var(--accent)",opacity:.10,stroke:"none"}));
+    s.appendChild(el("path",{d:d,fill:"none",stroke:"var(--accent)","stroke-width":2.5,
+      "stroke-linejoin":"round","stroke-linecap":"round"}));
+    data.forEach(function(p,i){
+      var stop=i>=3;
+      var c=el("circle",{cx:x(i),cy:y(p.v),r:5.5,
+        fill:stop?"var(--breach)":"var(--accent)",stroke:"var(--surface)","stroke-width":2});
+      hit(c,"<b>after "+p.k+" failure"+(p.k===1?"":"s")+"</b><br>P(edge is real) &nbsp;"+p.v.toFixed(0)+"%");
+      s.appendChild(c);
+      s.appendChild(txt(x(i),H-B+19,p.k+"",{anchor:"middle",size:11,fill:"var(--ink-3)"}));
+      if(i===0||i===2)s.appendChild(txt(x(i),y(p.v)-13,p.v.toFixed(0)+"%",
+        {anchor:"middle",size:11,weight:600,fill:"var(--accent)"}));
+    });
+    s.appendChild(txt(L+pw/2,H-B+38,"consecutive failed attempts",{anchor:"middle",size:10,
+      fill:"var(--ink-3)",fam:'"IBM Plex Sans",sans-serif'}));
+    s.appendChild(el("line",{x1:x(2),y1:T,x2:x(2),y2:T+ph,stroke:"var(--breach)",
+      "stroke-width":1.5,"stroke-dasharray":"5 4"}));
+    s.appendChild(txt(x(2)+7,T+10,"cap",{size:10,weight:600,fill:"var(--breach)"}));
+    s.appendChild(el("line",{x1:L,y1:T,x2:L,y2:T+ph,stroke:"var(--rule-2)","stroke-width":1}));
+    s.appendChild(el("line",{x1:L,y1:T+ph,x2:L+pw,y2:T+ph,stroke:"var(--rule-2)","stroke-width":1}));
   })();
 })();
 </script>

@@ -58,15 +58,21 @@ def run_campaign(r_pop, tpd, *, account_size, price, budget, risk,
                       outcome spread. Without this the sim treats a 76-trade
                       point estimate as if it were the true mean, which is
                       how small samples produce fantasy projections.
-    edge_haircut      multiplier applied to each R draw, for shrinking a
-                      data-selected edge toward zero (0.5 = assume half the
-                      measured edge is selection bias)
+    edge_haircut      how much of the measured edge to assume is real. Applied
+                      as a *shift* of the mean, not a scale: the trade-size
+                      distribution keeps its spread and only the average moves
+                      (0.5 = half the measured edge, 0.0 = mean-zero with the
+                      same variance). Scaling instead would shrink volatility
+                      alongside the edge and make weak-edge worlds look far
+                      safer than they are.
     max_eval_days     abandon an evaluation that has not passed within this
                       many trading days and start a fresh one. Against a
                       deadline a slow evaluation is as costly as a failed
                       one, because it eats the days the payouts need.
     """
     rng = random.Random(seed)
+    mean_R = sum(r_pop) / len(r_pop)
+    shift = mean_R * (1.0 - edge_haircut)   # subtract to move the mean, keep the spread
     n_afford = int(budget // price)
     if n_afford < 1:
         return None
@@ -79,9 +85,9 @@ def run_campaign(r_pop, tpd, *, account_size, price, budget, risk,
         # campaign that drew a weak world stays weak throughout -- which is
         # exactly the risk of trading on 76 observations.
         if edge_uncertainty:
-            pop = [r_pop[rng.randrange(n_pop)] * edge_haircut for _ in range(n_pop)]
+            pop = [r_pop[rng.randrange(n_pop)] - shift for _ in range(n_pop)]
         else:
-            pop = [x * edge_haircut for x in r_pop]
+            pop = [x - shift for x in r_pop]
         days_left = total_days
         spent = 0.0
         cash = 0.0

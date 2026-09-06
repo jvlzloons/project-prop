@@ -330,7 +330,8 @@ Do **not** increase risk after a winning week — that is exactly what preceded 
 [![Budget](https://img.shields.io/badge/budget-%24400-1f6feb?style=for-the-badge)](#-campaign-plan--400--31-dec-2026)
 [![Horizon](https://img.shields.io/badge/horizon-84_trading_days-1f6feb?style=for-the-badge)](#%EF%B8%8F-the-clock)
 [![Stand flat](https://img.shields.io/badge/stand_flat_at_3%25-NO-da3633?style=for-the-badge)](#-should-you-stand-flat-at-3)
-[![Buy](https://img.shields.io/badge/buy-2_%C3%97_%2425K_%40_%24176-2ea043?style=for-the-badge)](#-what-to-buy-with-320)
+[![Buy](https://img.shields.io/badge/buy-2_%C3%97_%2425K_%40_%24176-2ea043?style=for-the-badge)](#-what-to-buy-with-400)
+[![Cap](https://img.shields.io/badge/hard_cap-%24528_%C2%B7_3_attempts-da3633?style=for-the-badge)](#-the-spending-cap)
 
 `static drawdown` · `EU + GU only` · `3% payout target` · `$150 min after 80% split` · `14-day cycles`
 
@@ -481,6 +482,38 @@ This is a deadline artefact, not a change of view on sizing. It is only defensib
 
 </details>
 
+## 🛑 The Spending Cap
+
+**Stop at three attempts — $528.** Failing is evidence, not just cost, so the cap is set where the next attempt stops paying for itself.
+
+| Cap | Max spend | Median outcome | Gain over previous | P(funded) |
+|:--|--:|--:|--:|--:|
+| 1 attempt | $176 | $1,275 | — | 68.8% |
+| 2 attempts | $352 | $3,233 | **+$1,958** | 84.5% |
+| **3 attempts** | **$528** | **$3,779** | **+$546** | 91.5% |
+| 4 attempts | $704 | $3,810 | +$31 | 94.9% |
+| 5 attempts | $880 | $3,853 | +$43 | 96.2% |
+
+*(Edge drawn from a prior each run rather than assumed — the honest "what happens to me" frame.)*
+
+Value collapses because **P(funded) saturates**: 69% → 85% → 92% → 95%, each attempt buying about half of what the last did while the fee stays flat.
+
+### Two failures should change your mind
+
+| Consecutive failures | P(edge is at least half of measured) |
+|--:|--:|
+| 0 | 55% |
+| 2 | **26%** |
+| 3 | 17% |
+
+Two failures are **24× more likely** with no edge than with the measured one.
+
+### What the $528 buys
+
+Worst case **−$528** (8.2% chance) · median **$3,806** · **67%** chance of ending ahead · **92%** chance of getting funded at some point.
+
+> ⚠️ **A zero-edge trader passes this evaluation 48% of the time.** An 8% target against a 10% drawdown limit at 1.5% risk is close to a coin flip for someone with no skill. So failing is weaker evidence against you than it feels — which is why the cap is three, not one. But **passing is also weak evidence for you.** Getting funded does not confirm the edge; don't let a pass talk you into raising risk.
+
 ## 📆 Execution Sequence
 
 ```mermaid
@@ -527,6 +560,8 @@ flowchart LR
 - **Evaluation and funded rule sets are assumed**, not confirmed: 8% single-step target, 5% daily / 10% max drawdown, static basis. Sensitivity to the funded drawdown is tested at 10%, 6% and 4% and the stopping conclusion holds throughout, but verify your program's actual numbers.
 - **The campaign model assumes ~1.65 trades/day on EU+GU**, taken from the filtered history. Trading more frequently than that raises daily-limit exposure beyond what is modelled.
 - **1.5% risk is a deadline-specific recommendation.** It is not a sustainable long-run setting: annual account-death rate at that sizing is 25-32%.
+- **Edge scenarios shift the mean, not the scale.** A weaker edge is modelled as the same trade-size distribution with a worse average. An earlier version multiplied R by the haircut, which shrank volatility alongside the edge and made weak-edge worlds look materially safer than they are; the p10 figures moved substantially when this was corrected.
+- **The prior over edge scenarios (20/35/30/15) is a judgement call**, not a measurement. The three-attempt cap holds under priors from 20/35/30/15 through 5/15/35/45.
 
 ---
 

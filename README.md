@@ -12,6 +12,8 @@
 
 `Apr 1 – Jul 16 2025` · `The5ers #25185547 + #25260145` · every figure reproducible via `python3 src/report.py`
 
+**📄 [Read the visual campaign brief →](https://claude.ai/code/artifact/df5b5c00-30f6-440c-81af-22330ff3dc7d)**
+
 </div>
 
 ---
@@ -538,6 +540,7 @@ Edit `PRICES`, `BUDGET`, `RULES` and `DEADLINE` at the top of `src/plan.py` to r
 | `src/payout_cycle.py` | Payout-cycle stopping policies and buffer retention |
 | `src/allocation.py` | End-to-end budget → deadline campaign, with edge uncertainty |
 | `src/plan.py` | Builds `plan_results.json` — the $320 campaign |
+| `campaign-brief.html` | Standalone visual brief — charts + full write-up ([published](https://claude.ai/code/artifact/df5b5c00-30f6-440c-81af-22330ff3dc7d)) |
 | `src/analyze.py` | Edge, segmentation, regime detection, dedup |
 | `src/report.py` | Builds `results.json` |
 | `tests/test_model.py` | Reconciliation and primitive checks |

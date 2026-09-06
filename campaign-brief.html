@@ -1,0 +1,837 @@
+<title>The 3% Decision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --paper:#f5f6f8; --surface:#ffffff; --surface-2:#eef0f4; --surface-3:#e4e7ed;
+  --ink:#131820; --ink-2:#4a5261; --ink-3:#727b8b;
+  --rule:#d8dce4; --rule-2:#c3c9d4;
+  --accent:#2a78d6; --accent-soft:#e6effb; --accent-deep:#1c5aa6;
+  --counter:#eb6834; --counter-soft:#fdeee7;
+  --pass:#1baf7a; --pass-soft:#e4f6ef;
+  --breach:#c8362f; --breach-soft:#fbebea;
+  --warn:#b57500; --warn-soft:#fdf3e0;
+  --grid:#e8ebf0;
+  --shadow:0 1px 2px rgba(19,24,32,.05),0 4px 14px rgba(19,24,32,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --paper:#0f1216; --surface:#171b21; --surface-2:#1e232b; --surface-3:#272d37;
+    --ink:#eef1f6; --ink-2:#a8b1bf; --ink-3:#7c8494;
+    --rule:#2a313b; --rule-2:#39424f;
+    --accent:#3987e5; --accent-soft:#16273c; --accent-deep:#6aa8ee;
+    --counter:#d95926; --counter-soft:#331a10;
+    --pass:#199e70; --pass-soft:#0e2a20;
+    --breach:#e05c54; --breach-soft:#331715;
+    --warn:#d29922; --warn-soft:#2e2410;
+    --grid:#232932;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.28);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --paper:#0f1216; --surface:#171b21; --surface-2:#1e232b; --surface-3:#272d37;
+  --ink:#eef1f6; --ink-2:#a8b1bf; --ink-3:#7c8494;
+  --rule:#2a313b; --rule-2:#39424f;
+  --accent:#3987e5; --accent-soft:#16273c; --accent-deep:#6aa8ee;
+  --counter:#d95926; --counter-soft:#331a10;
+  --pass:#199e70; --pass-soft:#0e2a20;
+  --breach:#e05c54; --breach-soft:#331715;
+  --warn:#d29922; --warn-soft:#2e2410;
+  --grid:#232932;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.28);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.6; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 100px}
+.col{max-width:68ch}
+h1,h2,h3{font-family:Newsreader,Georgia,"Times New Roman",serif;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.4rem,5.4vw,4rem);font-weight:500;line-height:1.02;letter-spacing:-.02em}
+h2{font-size:clamp(1.65rem,3vw,2.3rem);font-weight:500;line-height:1.12;letter-spacing:-.015em}
+h3{font-size:1.22rem;font-weight:600;line-height:1.25}
+p{margin:0 0 1.05em}
+a{color:var(--accent)}
+strong{font-weight:600;color:var(--ink)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace;font-size:.7rem;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin:0 0 .85rem
+}
+
+/* ---------- masthead ---------- */
+header.top{padding:72px 0 0}
+.kicker{
+  display:inline-flex;align-items:center;gap:.55rem;
+  font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--rule);border-radius:100px;padding:.35rem .85rem;background:var(--surface);
+}
+.kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.lede{font-size:1.2rem;line-height:1.55;color:var(--ink-2);margin-top:1.5rem;max-width:60ch}
+.lede b{color:var(--ink);font-weight:600}
+
+/* ---------- verdict ---------- */
+.verdict{
+  margin:56px 0 0;background:var(--surface);border:1px solid var(--rule);
+  border-radius:4px;box-shadow:var(--shadow);overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);
+}
+@media (max-width:820px){.verdict{grid-template-columns:1fr}}
+.verdict-answer{
+  background:var(--breach-soft);border-right:1px solid var(--rule);
+  padding:34px 32px;display:flex;flex-direction:column;justify-content:center;gap:.5rem;
+}
+@media (max-width:820px){.verdict-answer{border-right:0;border-bottom:1px solid var(--rule)}}
+.verdict-q{font-family:Newsreader,serif;font-size:1.28rem;line-height:1.3;color:var(--ink);font-style:italic}
+.verdict-no{
+  font-family:Newsreader,serif;font-size:4.6rem;line-height:.9;font-weight:600;
+  color:var(--breach);letter-spacing:-.03em;
+}
+.verdict-sub{font-size:.9rem;color:var(--ink-2);line-height:1.45}
+.verdict-body{padding:34px 32px}
+.verdict-body p:last-child{margin-bottom:0}
+
+/* ---------- stat strip ---------- */
+.strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  background:var(--rule);border:1px solid var(--rule);border-radius:4px;
+  margin:20px 0 0;overflow:hidden;
+}
+@media (max-width:760px){.strip{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface);padding:20px 22px;display:flex;flex-direction:column;gap:.15rem}
+.stat-k{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3)}
+.stat-v{font-family:"IBM Plex Mono",monospace;font-size:1.85rem;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.stat-n{font-size:.79rem;color:var(--ink-3);line-height:1.35}
+
+/* ---------- sections ---------- */
+section{margin:88px 0 0}
+.sec-head{border-top:2px solid var(--ink);padding-top:.9rem;margin-bottom:2rem}
+.sec-head p{color:var(--ink-2);margin:.7rem 0 0;max-width:64ch}
+
+/* ---------- figure ---------- */
+figure{margin:0 0 8px;background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:24px 26px 20px;box-shadow:var(--shadow)}
+figcaption{font-size:.84rem;color:var(--ink-2);line-height:1.5;margin-top:14px;padding-top:13px;border-top:1px solid var(--rule)}
+figcaption b{color:var(--ink)}
+.fig-title{font-family:Newsreader,serif;font-size:1.3rem;font-weight:600;line-height:1.25;margin:0 0 .2rem}
+.fig-sub{font-size:.84rem;color:var(--ink-3);margin:0 0 18px}
+.svg-scroll{overflow-x:auto}
+svg{display:block;max-width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:1.1rem;margin:0 0 16px;font-size:.82rem;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:.42rem}
+.swatch{width:14px;height:3px;border-radius:2px;flex:none}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:4px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:520px}
+th,td{padding:11px 15px;text-align:left;border-bottom:1px solid var(--rule)}
+thead th{
+  font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--ink-3);font-weight:500;
+  background:var(--surface-2);white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+tr.hi td{background:var(--accent-soft)}
+tr.bad td{background:var(--breach-soft)}
+.pill{
+  display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.68rem;
+  font-weight:500;padding:.15rem .5rem;border-radius:3px;letter-spacing:.04em;white-space:nowrap;
+}
+.p-good{background:var(--pass-soft);color:var(--pass)}
+.p-bad{background:var(--breach-soft);color:var(--breach)}
+.p-warn{background:var(--warn-soft);color:var(--warn)}
+.p-acc{background:var(--accent-soft);color:var(--accent-deep)}
+
+/* ---------- callouts ---------- */
+.note{
+  border-left:3px solid var(--accent);background:var(--surface);
+  padding:18px 22px;margin:26px 0;border-radius:0 4px 4px 0;
+  border-top:1px solid var(--rule);border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);
+}
+.note.warn{border-left-color:var(--warn)}
+.note.bad{border-left-color:var(--breach)}
+.note p:last-child{margin-bottom:0}
+.note .eyebrow{margin-bottom:.5rem}
+
+/* ---------- steps ---------- */
+.step{display:grid;grid-template-columns:auto 1fr;gap:22px;padding:26px 0;border-top:1px solid var(--rule)}
+.step:first-of-type{border-top:2px solid var(--ink)}
+.step-n{
+  font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:600;color:var(--accent);
+  border:1px solid var(--rule-2);border-radius:3px;width:32px;height:32px;
+  display:flex;align-items:center;justify-content:center;background:var(--surface);
+}
+.step h3{margin-bottom:.45rem}
+.step p:last-child{margin-bottom:0}
+.step-do{
+  font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink);
+  background:var(--surface-2);border:1px solid var(--rule);border-radius:3px;
+  padding:.6rem .8rem;margin:.85rem 0 0;display:inline-block;
+}
+@media (max-width:620px){.step{grid-template-columns:1fr;gap:12px}}
+
+footer{margin:92px 0 0;padding-top:24px;border-top:1px solid var(--rule);font-size:.82rem;color:var(--ink-3)}
+footer p{margin:0 0 .5em;max-width:70ch}
+
+/* ---------- tooltip ---------- */
+#tip{
+  position:fixed;pointer-events:none;opacity:0;transition:opacity .1s;
+  background:var(--ink);color:var(--paper);font-family:"IBM Plex Mono",monospace;
+  font-size:.74rem;line-height:1.45;padding:.5rem .65rem;border-radius:4px;
+  z-index:50;max-width:250px;box-shadow:0 4px 16px rgba(0,0,0,.25);
+}
+#tip b{color:var(--paper);font-weight:600}
+.hit{cursor:crosshair}
+.hit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<div class="wrap">
+
+<header class="top">
+  <span class="kicker">Campaign brief &middot; 6 Sep &rarr; 31 Dec 2026</span>
+  <h1>The 3% Decision</h1>
+  <p class="lede">You asked whether to stand flat once the <b>3% payout target</b> is banked, with 8&ndash;10 days still left in the cycle. Answered below from <b>130 of your own trades</b>, then built out into a full campaign plan for <b>$320</b> of evaluation budget against a hard December deadline.</p>
+</header>
+
+<div class="verdict">
+  <div class="verdict-answer">
+    <p class="verdict-q">Should you stand flat<br>once 3% is hit?</p>
+    <div class="verdict-no mono">NO</div>
+    <p class="verdict-sub">Dominated on mean, median <em>and</em> downside in every configuration tested.</p>
+  </div>
+  <div class="verdict-body">
+    <p>Your drawdown is <strong>static from the initial balance</strong>, and that single fact settles it. The floor does not rise when you profit &mdash; so at +3% you are standing <strong>9% above the breach level instead of 6%</strong>. Banked profit is <em>buffer</em>, not exposure.</p>
+    <p>Standing flat protects a payout that was never seriously at risk: account death at your sizing runs <strong>1.5&ndash;1.7% per cycle</strong>. And falling back under 3% does not destroy the money &mdash; profit stays in the account and carries forward, so a bad run <em>defers</em> a payout rather than deleting one.</p>
+    <p style="margin-bottom:0">The cost of standing flat is real and immediate: <strong>8&ndash;10 trading days of positive-expectancy trading</strong>, forfeited to insure against something that is already insured.</p>
+  </div>
+</div>
+
+<div class="strip">
+  <div class="stat"><span class="stat-k">Trading days left</span><span class="stat-v">84</span><span class="stat-n">116 calendar days &middot; 8.3 payout cycles</span></div>
+  <div class="stat"><span class="stat-k">Evaluation budget</span><span class="stat-v">$320</span><span class="stat-n">Buys the account twice, not once</span></div>
+  <div class="stat"><span class="stat-k">Measured edge</span><span class="stat-v">+0.48R</span><span class="stat-n">EU+GU only &middot; n=76 &middot; plan on half</span></div>
+  <div class="stat"><span class="stat-k">Cycle length</span><span class="stat-v">14d</span><span class="stat-n">$150 minimum, post-80% split</span></div>
+</div>
+
+<!-- ============ SUMMARY ============ -->
+<section>
+  <div class="sec-head">
+    <p class="eyebrow">Summary</p>
+    <h2>The four charts that carry the argument</h2>
+    <p>Everything below is simulated from your own 118 unique signals, resampled with replacement. Hover any mark for the underlying figures.</p>
+  </div>
+
+  <figure>
+    <p class="fig-title">Standing flat costs you roughly two thirds of the campaign</p>
+    <p class="fig-sub">Expected net cash by 31 Dec, $10K account, 1.5% risk, half-edge planning case.</p>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--accent)"></i>expected net (mean)</span>
+      <span><i class="swatch" style="background:var(--ink);width:3px;height:14px"></i>10th percentile &mdash; the bad case</span>
+    </div>
+    <div class="svg-scroll" id="c-stop"></div>
+    <figcaption><b>Every gradient of &ldquo;trade less&rdquo; beats standing flat, and full size beats them all.</b> The downside tick moves the <em>same</em> direction as the mean &mdash; standing flat is not buying you protection, it is simply trading less of a positive edge.</figcaption>
+  </figure>
+
+  <div class="grid2" style="margin-top:20px">
+    <figure>
+      <p class="fig-title">Sizing, not edge, is what kills accounts</p>
+      <p class="fig-sub">Probability of passing a 3% daily / 6% max / 8% target evaluation.</p>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--accent)"></i>EU + GU only</span>
+        <span><i class="swatch" style="background:var(--counter)"></i>All pairs</span>
+      </div>
+      <div class="svg-scroll" id="c-risk"></div>
+      <figcaption><b>Same strategy, same edge &mdash; only the size changed.</b> Filtering to the majors is worth more than any sizing decision available to you.</figcaption>
+    </figure>
+
+    <figure>
+      <p class="fig-title">The projection swings 10&times; on one assumption</p>
+      <p class="fig-sub">Expected net by 31 Dec, $10K at 1.0%, under progressively harsher views of the edge.</p>
+      <div class="svg-scroll" id="c-edge"></div>
+      <figcaption><b>The +0.48R edge was found by filtering this same data</b>, so it is an upper bound, not a forecast. Plan on the half-edge row; treat anything above it as upside.</figcaption>
+    </figure>
+  </div>
+
+  <figure style="margin-top:20px">
+    <p class="fig-title">Where the money actually comes from</p>
+    <p class="fig-sub">Net P&amp;L by instrument across 118 unique signals, April&ndash;July 2025.</p>
+    <div class="svg-scroll" id="c-sym"></div>
+    <figcaption><b>EUR/USD alone is 94% of the net profit.</b> The three minors cost <span class="mono">&minus;$200.90</span> across 33 trades and lose in <em>both</em> halves of a walk-forward split &mdash; which is why dropping them is a real finding rather than a curve fit.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ MECHANISM ============ -->
+<section>
+  <div class="sec-head">
+    <p class="eyebrow">The mechanism</p>
+    <h2>Why a static floor changes the answer</h2>
+    <p>This is the crux of the whole decision, so it is worth drawing rather than asserting.</p>
+  </div>
+
+  <div class="grid2">
+    <figure>
+      <p class="fig-title">Static drawdown &mdash; what you have</p>
+      <p class="fig-sub">The floor is fixed at the starting balance minus the limit.</p>
+      <div class="svg-scroll" id="c-static"></div>
+      <figcaption>Profit <b>widens</b> the gap to the floor. At +3% you have 9% of room. Trading on is cheap.</figcaption>
+    </figure>
+    <figure>
+      <p class="fig-title">Trailing drawdown &mdash; what you don't</p>
+      <p class="fig-sub">The floor rises with every new equity high.</p>
+      <div class="svg-scroll" id="c-trail"></div>
+      <figcaption>Profit buys <b>no cushion</b> &mdash; the gap stays at 6% forever. Here standing flat would be correct.</figcaption>
+    </figure>
+  </div>
+
+  <div class="note">
+    <p class="eyebrow">Robustness</p>
+    <p>The conclusion is not delicate. I re-ran it at <strong>10%, 6% and 4%</strong> funded max drawdown; trading on wins under all three. The only thing that flips the answer is a <strong>trailing</strong> basis &mdash; and you confirmed yours is static.</p>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Funded max drawdown</th><th class="num">Stand flat</th><th class="num">Half size</th><th class="num">Keep full size</th><th>Best</th></tr></thead>
+      <tbody>
+        <tr><td>10% max / 5% daily</td><td class="num">$721</td><td class="num">$1,612</td><td class="num">$2,420</td><td><span class="pill p-acc">trade on</span></td></tr>
+        <tr><td>6% max / 3% daily</td><td class="num">$693</td><td class="num">$1,588</td><td class="num">$2,375</td><td><span class="pill p-acc">trade on</span></td></tr>
+        <tr><td>4% max / 2% daily</td><td class="num">$656</td><td class="num">$1,524</td><td class="num">$2,285</td><td><span class="pill p-acc">trade on</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ THE TRAP ============ -->
+<section>
+  <div class="sec-head">
+    <p class="eyebrow">Check this first</p>
+    <h2>Your $150 minimum has a hidden floor on account size</h2>
+    <p>The minimum is measured <em>after</em> the 80% split, so the account must actually generate <span class="mono">$187.50</span> gross. As a percentage, that depends entirely on how big the account is.</p>
+  </div>
+
+  <figure>
+    <p class="fig-title">Profit needed to reach a $150 payout</p>
+    <p class="fig-sub">Against your stated 3% target line.</p>
+    <div class="svg-scroll" id="c-gate"></div>
+    <figcaption><b>On a $5,000 account your 3% target pays $120 &mdash; you could not withdraw it.</b> Your real target there is 3.75%. The breakeven size where 3% exactly clears $150 is <span class="mono">$6,250</span>.</figcaption>
+  </figure>
+
+  <div class="note bad">
+    <p class="eyebrow">If you are on a $5K account</p>
+    <p>Standing flat at 3% would be the worst of both worlds: you stop trading <em>and</em> you have nothing withdrawable, then wait a full cycle to try again. Confirm your size before anything else in this plan applies.</p>
+  </div>
+</section>
+
+<!-- ============ ALLOCATION ============ -->
+<section>
+  <div class="sec-head">
+    <p class="eyebrow">Allocation</p>
+    <h2>What $320 should buy</h2>
+    <p>Expected net cash by 31 Dec &mdash; payouts minus every fee spent &mdash; buying sequentially and re-buying once on failure.</p>
+  </div>
+
+  <figure>
+    <p class="fig-title">Bigger account, better mean, worse floor</p>
+    <p class="fig-sub">Planning case (half the measured edge), 1.5% risk.</p>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--accent)"></i>expected net (mean)</span>
+      <span><i class="swatch" style="background:var(--ink);width:3px;height:14px"></i>10th percentile &mdash; the bad case</span>
+    </div>
+    <div class="svg-scroll" id="c-alloc"></div>
+    <figcaption><b>The $40K has the highest expected value in every scenario and the worst downside in every scenario.</b> One attempt, no retry, and a p10 of losing the whole $289.</figcaption>
+  </figure>
+
+  <div class="note">
+    <p class="eyebrow">Recommendation</p>
+    <p><strong>Buy the largest account you can afford twice.</strong> With an edge resting on 76 observations, the retry option is worth more than the extra account size. On placeholder pricing that is the $20K; at real prices, whatever size lets you fail once and go again.</p>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Buy</th><th class="num">Attempts</th><th class="num">Optimistic</th><th class="num">Planning</th><th class="num">Pessimistic</th><th class="num">P(funded)</th><th class="num">p10</th></tr></thead>
+      <tbody>
+        <tr><td>8 &times; $5K</td><td class="num">8</td><td class="num">$3,029</td><td class="num">$1,221</td><td class="num">$306</td><td class="num">97%</td><td class="num">$144</td></tr>
+        <tr><td>4 &times; $10K</td><td class="num">4</td><td class="num">$6,082</td><td class="num">$2,413</td><td class="num">$580</td><td class="num">97%</td><td class="num">$288</td></tr>
+        <tr class="hi"><td><strong>2 &times; $20K</strong></td><td class="num">2</td><td class="num">$11,956</td><td class="num"><strong>$4,902</strong></td><td class="num">$1,203</td><td class="num">93%</td><td class="num">$390</td></tr>
+        <tr><td>1 &times; $40K</td><td class="num">1</td><td class="num">$22,913</td><td class="num">$9,110</td><td class="num">$2,026</td><td class="num">80%</td><td class="num" style="color:var(--breach)">&minus;$289</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:.8rem;color:var(--ink-3);margin-top:10px">Prices are placeholders ($39 / $79 / $149 / $289). The ranking is robust; the dollar figures scale with what you actually pay.</p>
+</section>
+
+<!-- ============ DEEP DIVE ============ -->
+<section>
+  <div class="sec-head">
+    <p class="eyebrow">In depth</p>
+    <h2>The plan, step by step</h2>
+    <p>These are numbered because they are a genuine sequence &mdash; each decision constrains the next.</p>
+  </div>
+
+  <div class="step">
+    <div class="step-n">01</div>
+    <div>
+      <h3>Trade EUR/USD and GBP/USD only</h3>
+      <p>This is the highest-impact decision available to you, and it is not close. Restricting to the two majors lifts profit factor from <span class="mono">1.50</span> to <span class="mono">2.25</span> and expectancy from <span class="mono">+0.23R</span> to <span class="mono">+0.48R</span>. More importantly it is the difference between 1.5% risk being survivable and being reckless.</p>
+      <p>The reason to trust it is not the p-value &mdash; the filter was chosen by looking at this data, so its nominal <span class="mono">p=0.008</span> overstates the evidence. The reason to trust it is that <strong>AUD/USD and USD/CAD lose money in both halves of a walk-forward split, independently</strong>. Fitted artefacts do not usually do that.</p>
+      <p class="step-do">EURUSD, GBPUSD. Nothing else. Re-test the minors only at 30+ trades each.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-n">02</div>
+    <div>
+      <h3>Buy an account you can afford to fail at twice</h3>
+      <p>Expected value rises linearly with account size while the fee stays a small slice of the budget, so on pure EV the biggest account always wins. But the biggest account is also a single attempt: bust it and the campaign is over with two thirds of the calendar unused.</p>
+      <p>With an edge resting on 76 trades, that asymmetry matters more than the size premium. The retry converts a <span class="mono">80%</span> chance of getting funded into <span class="mono">93%</span>, and moves the 10th-percentile outcome from <span class="mono">&minus;$289</span> to <span class="mono">+$390</span>.</p>
+      <p class="step-do">Largest size where budget &divide; price &ge; 2.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-n">03</div>
+    <div>
+      <h3>Risk 1.5% per trade &mdash; but only until December</h3>
+      <p>This openly contradicts the 0.5% figure in the underlying analysis, and the contradiction is real rather than an oversight. The two numbers answer different questions. <strong>0.5% maximises the probability of passing</strong> given unlimited time. <strong>1.5% maximises cash by a fixed date</strong>, because at 1.0% the evaluation frequently times out &mdash; and an evaluation that never finishes pays exactly nothing.</p>
+      <p>It is defensible here for three specific reasons: you are on a static drawdown so profit builds real buffer; you are trading the filtered set where 1.5% survives; and the campaign <em>ends</em> on 31 December, so there is no long run in which to be ruined.</p>
+      <p class="step-do">1.5% to 31 Dec. Drop to 0.75&ndash;1.0% if you continue into 2027.</p>
+      <div class="note warn" style="margin-bottom:0">
+        <p>At 1.5% the annualised account-death rate is <strong>25&ndash;32%</strong>. That is survivable as a one-off four-month sprint and is <em>not</em> survivable as a way of trading.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-n">04</div>
+    <div>
+      <h3>At +3%, keep trading full size</h3>
+      <p>The question you actually asked. Standing flat returned <span class="mono">$721</span> against <span class="mono">$2,420</span> for trading on, and it was worse on the downside measure too &mdash; a p10 of <span class="mono">$126</span> against <span class="mono">$300</span>.</p>
+      <p>The intuition that standing flat is the safe choice comes from imagining the 3% as something you can lose. Under a static floor you cannot, in the sense that matters: the profit either gets withdrawn this cycle or carries into the next one. The only genuine risk is breaching the account, and at your sizing that runs 1.5&ndash;1.7% per cycle whether you trade or not.</p>
+      <p class="step-do">No stand-flat rule. Trade the full cycle.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-n">05</div>
+    <div>
+      <h3>Leave roughly 2% in the account at every withdrawal</h3>
+      <p>This one surprised me and it is worth stating plainly: withdrawing <em>all</em> profit each cycle pins the account permanently at its drawdown floor. The buffer never grows, so you spend the entire campaign six percent from death.</p>
+      <p>Retaining about 2% instead takes annual payouts from <span class="mono">3.4</span> to <span class="mono">7.8</span> and cuts the account-death rate from <span class="mono">99.5%</span> to <span class="mono">50.8%</span>. Better on both axes at once, which almost never happens &mdash; when it does, take it.</p>
+      <p class="step-do">Withdraw down to +2%, not to zero.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-n">06</div>
+    <div>
+      <h3>Cap the day: 3 trades, stop at &minus;2R</h3>
+      <p>At correct sizing these guardrails cost nothing measurable and remove daily-limit breaches entirely. At 1.0% risk a daily stop is worth about 14 points of pass probability; at 0.5% it is worth zero, because you cannot reach the daily limit in the first place.</p>
+      <p>That is the honest framing: <strong>guardrails are a substitute for correct sizing, not a complement to it.</strong> You are running 1.5% for deadline reasons, which is exactly the regime where they earn their place.</p>
+      <p class="step-do">Max 3 trades/day. Close the platform at &minus;2R on the day.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-n">07</div>
+    <div>
+      <h3>Abandon a slow evaluation at 25 trading days</h3>
+      <p>Against a fixed deadline, a slow pass costs the same as a failed one &mdash; it consumes the cycles the payouts need. If an evaluation has not passed within 25 trading days, re-buy rather than grinding on. This is what the second account is for.</p>
+      <p class="step-do">Day 25 with no pass &rarr; re-buy.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-n">08</div>
+    <div>
+      <h3>Never raise risk after a winning week</h3>
+      <p>Both of your accounts roughly doubled risk mid-sample. Account B doubled while sitting at <span class="mono">+$16</span> cumulative &mdash; essentially flat &mdash; and then ran to a <span class="mono">&minus;$201</span> drawdown. Maximum drawdown grew 2.6&times; while expectancy per trade barely moved.</p>
+      <p>Whatever size you start at, finish at. The scaling decision is the one that historically cost you the account, and it is the easiest to simply not make.</p>
+      <p class="step-do">Set 1.5% on day one. Do not touch it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EVIDENCE ============ -->
+<section>
+  <div class="sec-head">
+    <p class="eyebrow">Evidence quality</p>
+    <h2>How much to trust any of this</h2>
+    <p>The honest answer is: the direction firmly, the magnitudes loosely.</p>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Sample</th><th class="num">n</th><th class="num">Mean R</th><th>95% CI</th><th class="num">p</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>Account A alone</td><td class="num">63</td><td class="num">+0.20R</td><td class="mono">[&minus;0.17, +0.59]</td><td class="num">0.162</td><td><span class="pill p-bad">not significant</span></td></tr>
+        <tr><td>Account B alone</td><td class="num">67</td><td class="num">+0.17R</td><td class="mono">[&minus;0.19, +0.55]</td><td class="num">0.182</td><td><span class="pill p-bad">not significant</span></td></tr>
+        <tr><td>All unique signals</td><td class="num">118</td><td class="num">+0.23R</td><td class="mono">[&minus;0.05, +0.52]</td><td class="num">0.060</td><td><span class="pill p-warn">borderline</span></td></tr>
+        <tr class="hi"><td><strong>EU + GU, no 08:00 UTC</strong></td><td class="num">76</td><td class="num">+0.48R</td><td class="mono">[+0.11, +0.87]</td><td class="num">0.008</td><td><span class="pill p-good">CI excludes zero</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note warn">
+    <p class="eyebrow">The caveat that matters</p>
+    <p>That <span class="mono">p=0.008</span> is not an honest discovery p-value &mdash; the filter was selected on this same data. Across 5 symbols and 11 hour-buckets there were roughly 16 implicit tests, and a conservative correction pushes it to <span class="mono">p&nbsp;&asymp;&nbsp;0.13</span>, which is not significant.</p>
+    <p style="margin-bottom:0">What survives that correction is the <strong>walk-forward result</strong>: fitted on the first half, the filter held on the second, and the minors lost in each half independently. That is the evidence, not the p-value.</p>
+  </div>
+
+  <p class="col">Two accounts is also not two samples. Twelve trade pairs opened on the same symbol and side within sixty seconds at <em>identical lot sizes</em>, with paired P&amp;L correlating at <span class="mono">r&nbsp;=&nbsp;0.999</span>. Those are mirrored signals, so they are collapsed to 118 unique signals throughout &mdash; counting all 130 would have inflated the edge.</p>
+
+  <p class="col">Every campaign simulation draws a <strong>bootstrap resample of your 76 trades once per run</strong> and lives with it for the whole campaign. That is what carries estimation error into the spread. Without it, a 76-trade point estimate gets treated as ground truth and the model projects $14&ndash;22K from $320 &mdash; which is how small samples produce fantasy.</p>
+</section>
+
+<!-- ============ WHAT WOULD CHANGE ============ -->
+<section>
+  <div class="sec-head">
+    <p class="eyebrow">Failure modes</p>
+    <h2>What would change this answer</h2>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:38%">If&hellip;</th><th>Then</th></tr></thead>
+      <tbody>
+        <tr><td>Drawdown turns out to be <strong>trailing</strong></td><td>Standing flat becomes correct &mdash; profit buys no cushion, so the 3% really is at risk.</td></tr>
+        <tr><td>Your account is <strong>$5,000</strong></td><td>Real target is 3.75%, not 3%. At 3% you have nothing withdrawable.</td></tr>
+        <tr><td>Real prices differ from placeholders</td><td>Re-run <span class="mono">python3 src/plan.py</span> with actual figures; the ranking holds, the dollars don't.</td></tr>
+        <tr><td>The edge is nearer the <strong>quarter</strong> case</td><td>The campaign is roughly break-even. Do not add capital to it.</td></tr>
+        <tr><td>You extend past <strong>31 Dec</strong></td><td>Drop to 0.75&ndash;1.0%. 1.5% is a sprint setting and nothing more.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Basis.</strong> 130 trades across The5ers accounts #25185547 and #25260145, 1 Apr &ndash; 16 Jul 2025, deduplicated to 118 unique signals. Every trade was repriced from entry, exit and lot size against contract specifications and reconciles to the broker's booked P&amp;L within one cent.</p>
+  <p><strong>Assumptions to verify.</strong> Evaluation prices are placeholders. Rule sets modelled as 8% single-step target, 5% daily / 10% max drawdown on a static basis; the stopping conclusion is tested at 10%, 6% and 4% max drawdown and holds throughout.</p>
+  <p>Descriptive analysis of historical results, not financial advice. Past performance does not guarantee future outcomes.</p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg";
+  var tip=document.getElementById("tip");
+  function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  function txt(x,y,s,o){o=o||{};var t=el("text",{x:x,y:y,fill:o.fill||"var(--ink-2)",
+    "font-size":o.size||11,"font-family":o.fam||'"IBM Plex Mono",monospace',
+    "text-anchor":o.anchor||"start","font-weight":o.weight||400,
+    "dominant-baseline":o.base||"auto"});
+    if(o.tabular!==false)t.setAttribute("style","font-variant-numeric:tabular-nums");
+    t.textContent=s;return t;}
+  function show(e,html){tip.innerHTML=html;tip.style.opacity=1;move(e);}
+  function move(e){
+    var x=e.clientX+14,y=e.clientY+14,w=tip.offsetWidth,h=tip.offsetHeight;
+    if(x+w>innerWidth-8)x=e.clientX-w-14;
+    if(y+h>innerHeight-8)y=e.clientY-h-14;
+    tip.style.left=x+"px";tip.style.top=y+"px";}
+  function hide(){tip.style.opacity=0;}
+  function hit(node,html){
+    node.classList.add("hit");node.setAttribute("tabindex","0");
+    node.addEventListener("mouseenter",function(e){show(e,html)});
+    node.addEventListener("mousemove",move);
+    node.addEventListener("mouseleave",hide);
+    node.addEventListener("focus",function(){
+      var r=node.getBoundingClientRect();
+      show({clientX:r.left+r.width/2,clientY:r.top},html);});
+    node.addEventListener("blur",hide);
+  }
+  function svg(host,w,h){
+    var s=el("svg",{viewBox:"0 0 "+w+" "+h,width:w,height:h,role:"img"});
+    document.getElementById(host).appendChild(s);return s;}
+  function money(v){return (v<0?"−$":"$")+Math.abs(Math.round(v)).toLocaleString();}
+
+  /* ---------- 1. stopping policy: bar + p10 tick ---------- */
+  (function(){
+    var data=[
+      {k:"Stand flat",m:721,p:126,bad:true,note:"your proposal"},
+      {k:"Quarter size",m:1180,p:203},
+      {k:"Half size",m:1612,p:246},
+      {k:"Keep full size",m:2420,p:300,best:true}
+    ];
+    var W=1060,H=286,L=132,R=60,T=26,B=44;
+    var s=svg("c-stop",W,H);
+    var pw=W-L-R, max=2600, x=function(v){return L+v/max*pw;};
+    var rowH=(H-T-B)/data.length, bh=30;
+    [0,500,1000,1500,2000,2500].forEach(function(g){
+      s.appendChild(el("line",{x1:x(g),y1:T-6,x2:x(g),y2:H-B,stroke:"var(--grid)","stroke-width":1}));
+      s.appendChild(txt(x(g),H-B+18,"$"+g.toLocaleString(),{anchor:"middle",size:10,fill:"var(--ink-3)"}));
+    });
+    data.forEach(function(d,i){
+      var cy=T+i*rowH+rowH/2, col=d.best?"var(--accent)":(d.bad?"var(--breach)":"var(--ink-3)");
+      s.appendChild(txt(L-14,cy+1,d.k,{anchor:"end",size:12,fam:'"IBM Plex Sans",sans-serif',
+        fill:d.best||d.bad?"var(--ink)":"var(--ink-2)",weight:d.best||d.bad?600:400,base:"middle"}));
+      if(d.note)s.appendChild(txt(L-14,cy+15,d.note,{anchor:"end",size:9.5,fill:"var(--ink-3)",base:"middle"}));
+      var r=el("rect",{x:L,y:cy-bh/2,width:Math.max(2,x(d.m)-L),height:bh,rx:4,fill:col,
+        opacity:d.best||d.bad?1:.62,stroke:"var(--surface)","stroke-width":2});
+      hit(r,"<b>"+d.k+"</b><br>mean net &nbsp;"+money(d.m)+"<br>p10 (bad case) &nbsp;"+money(d.p));
+      s.appendChild(r);
+      s.appendChild(el("line",{x1:x(d.p),y1:cy-bh/2-5,x2:x(d.p),y2:cy+bh/2+5,
+        stroke:"var(--ink)","stroke-width":2.5,"stroke-linecap":"round"}));
+      s.appendChild(txt(x(d.m)+10,cy+1,money(d.m),{size:12,weight:600,
+        fill:d.best?"var(--accent)":(d.bad?"var(--breach)":"var(--ink-2)"),base:"middle"}));
+    });
+    s.appendChild(el("line",{x1:L,y1:T-6,x2:L,y2:H-B,stroke:"var(--rule-2)","stroke-width":1}));
+  })();
+
+  /* ---------- 2. risk sweep: two lines ---------- */
+  (function(){
+    var risk=[.25,.50,.75,1.00,1.50,2.00];
+    var filt=[100.0,99.5,94.5,80.9,59.9,55.6];
+    var unf =[ 99.1,92.5,78.2,58.8,39.7,38.5];
+    var W=520,H=330,L=46,R=54,T=22,B=52;
+    var s=svg("c-risk",W,H);
+    var pw=W-L-R,ph=H-T-B;
+    var x=function(i){return L+i/(risk.length-1)*pw;};
+    var y=function(v){return T+ph-(v/100)*ph;};
+    [0,25,50,75,100].forEach(function(g){
+      s.appendChild(el("line",{x1:L,y1:y(g),x2:L+pw,y2:y(g),stroke:"var(--grid)","stroke-width":1}));
+      s.appendChild(txt(L-9,y(g)+4,g+"%",{anchor:"end",size:10,fill:"var(--ink-3)"}));
+    });
+    risk.forEach(function(r,i){
+      s.appendChild(txt(x(i),H-B+19,r.toFixed(2)+"%",{anchor:"middle",size:9.5,fill:"var(--ink-3)"}));
+    });
+    s.appendChild(txt(L+pw/2,H-B+38,"risk per trade",{anchor:"middle",size:10,fill:"var(--ink-3)",
+      fam:'"IBM Plex Sans",sans-serif'}));
+    function series(vals,col,name){
+      var d=vals.map(function(v,i){return (i?"L":"M")+x(i)+" "+y(v)}).join(" ");
+      s.appendChild(el("path",{d:d,fill:"none",stroke:col,"stroke-width":2,
+        "stroke-linejoin":"round","stroke-linecap":"round"}));
+      vals.forEach(function(v,i){
+        var c=el("circle",{cx:x(i),cy:y(v),r:5,fill:col,stroke:"var(--surface)","stroke-width":2});
+        hit(c,"<b>"+name+"</b><br>risk "+risk[i].toFixed(2)+"%<br>pass "+v.toFixed(1)+"%");
+        s.appendChild(c);
+      });
+      s.appendChild(txt(x(vals.length-1)+10,y(vals[vals.length-1])+4,
+        vals[vals.length-1].toFixed(0)+"%",{size:11,weight:600,fill:col}));
+    }
+    series(unf,"var(--counter)","All pairs");
+    series(filt,"var(--accent)","EU + GU only");
+    s.appendChild(el("line",{x1:L,y1:T,x2:L,y2:T+ph,stroke:"var(--rule-2)","stroke-width":1}));
+    s.appendChild(el("line",{x1:L,y1:T+ph,x2:L+pw,y2:T+ph,stroke:"var(--rule-2)","stroke-width":1}));
+  })();
+
+  /* ---------- 3. edge ladder: sequential bars ---------- */
+  (function(){
+    var data=[
+      {k:"Point estimate as truth",v:3626,o:1.00,tag:"naive"},
+      {k:"+ estimation uncertainty",v:3771,o:.86},
+      {k:"75% of measured edge",v:2446,o:.72},
+      {k:"50% of measured edge",v:1306,o:.58,plan:true},
+      {k:"25% of measured edge",v:306,o:.44},
+      {k:"Zero edge (control)",v:-79,o:.30,neg:true}
+    ];
+    var W=520,H=330,L=150,R=58,T=16,B=40;
+    var s=svg("c-edge",W,H);
+    var pw=W-L-R,max=4000,zero=L;
+    var x=function(v){return zero+Math.max(v,0)/max*pw;};
+    var rowH=(H-T-B)/data.length,bh=24;
+    [0,1000,2000,3000,4000].forEach(function(g){
+      s.appendChild(el("line",{x1:x(g),y1:T-4,x2:x(g),y2:H-B,stroke:"var(--grid)","stroke-width":1}));
+      s.appendChild(txt(x(g),H-B+17,g>=1000?("$"+(g/1000)+"k"):"$0",{anchor:"middle",size:9.5,fill:"var(--ink-3)"}));
+    });
+    data.forEach(function(d,i){
+      var cy=T+i*rowH+rowH/2;
+      var col=d.neg?"var(--breach)":(d.plan?"var(--accent)":"var(--accent)");
+      s.appendChild(txt(L-12,cy+1,d.k,{anchor:"end",size:11,fam:'"IBM Plex Sans",sans-serif',
+        fill:d.plan?"var(--ink)":"var(--ink-2)",weight:d.plan?600:400,base:"middle"}));
+      var w=d.neg?6:Math.max(2,x(d.v)-zero);
+      var r=el("rect",{x:d.neg?zero-6:zero,y:cy-bh/2,width:w,height:bh,rx:3,fill:col,
+        opacity:d.neg?1:d.o,stroke:"var(--surface)","stroke-width":2});
+      hit(r,"<b>"+d.k+"</b><br>mean net &nbsp;"+money(d.v)+(d.plan?"<br>&larr; plan on this":""));
+      s.appendChild(r);
+      s.appendChild(txt((d.neg?zero+8:x(d.v)+9),cy+1,money(d.v),
+        {size:11,weight:d.plan?600:500,fill:d.neg?"var(--breach)":(d.plan?"var(--accent)":"var(--ink-2)"),base:"middle"}));
+    });
+    s.appendChild(el("line",{x1:zero,y1:T-4,x2:zero,y2:H-B,stroke:"var(--rule-2)","stroke-width":1}));
+  })();
+
+  /* ---------- 4. symbols: diverging ---------- */
+  (function(){
+    var data=[
+      {k:"EURUSD",v:1137.70,n:45,pf:2.35,wr:49},
+      {k:"GBPUSD",v:348.44,n:37,pf:1.50,wr:38},
+      {k:"NZDUSD",v:-3.84,n:14,pf:0.99,wr:36},
+      {k:"USDCAD",v:-70.49,n:10,pf:0.67,wr:20},
+      {k:"AUDUSD",v:-126.57,n:9,pf:0.46,wr:33}
+    ];
+    var W=1060,H=250,L=92,R=132,T=30,B=42;
+    var s=svg("c-sym",W,H);
+    var pw=W-L-R, min=-300, max=1200, span=max-min;
+    var x=function(v){return L+(v-min)/span*pw;};
+    var zero=x(0);
+    [-300,0,300,600,900,1200].forEach(function(g){
+      s.appendChild(el("line",{x1:x(g),y1:T-8,x2:x(g),y2:H-B,
+        stroke:g===0?"var(--rule-2)":"var(--grid)","stroke-width":1}));
+      s.appendChild(txt(x(g),H-B+17,(g<0?"−$":"$")+Math.abs(g),{anchor:"middle",size:10,fill:"var(--ink-3)"}));
+    });
+    var rowH=(H-T-B)/data.length,bh=22;
+    data.forEach(function(d,i){
+      var cy=T+i*rowH+rowH/2, pos=d.v>=0;
+      var col=pos?"var(--pass)":"var(--breach)";
+      s.appendChild(txt(L-14,cy+1,d.k,{anchor:"end",size:12,weight:500,
+        fill:"var(--ink)",base:"middle"}));
+      var x0=pos?zero:x(d.v), w=Math.max(2,Math.abs(x(d.v)-zero));
+      var r=el("rect",{x:x0,y:cy-bh/2,width:w,height:bh,rx:3,fill:col,
+        stroke:"var(--surface)","stroke-width":2});
+      hit(r,"<b>"+d.k+"</b><br>net &nbsp;"+money(d.v)+"<br>trades &nbsp;"+d.n+
+        "<br>profit factor &nbsp;"+d.pf.toFixed(2)+"<br>win rate &nbsp;"+d.wr+"%");
+      s.appendChild(r);
+      s.appendChild(txt(pos?x(d.v)+9:x(d.v)-9,cy+1,
+        (d.v<0?"−$":"+$")+Math.abs(d.v).toFixed(0)+"  ",
+        {size:11,weight:600,fill:col,anchor:pos?"start":"end",base:"middle"}));
+      s.appendChild(txt(pos?x(d.v)+9:x(d.v)-9,cy+15,"PF "+d.pf.toFixed(2)+" · n="+d.n,
+        {size:9.5,fill:"var(--ink-3)",anchor:pos?"start":"end",base:"middle"}));
+    });
+    s.appendChild(txt(zero-8,T-14,"loss",{anchor:"end",size:9.5,fill:"var(--ink-3)"}));
+    s.appendChild(txt(zero+8,T-14,"profit",{anchor:"start",size:9.5,fill:"var(--ink-3)"}));
+  })();
+
+  /* ---------- 5. payout gate ---------- */
+  (function(){
+    var data=[
+      {k:"$5,000",v:3.75,fail:true},
+      {k:"$10,000",v:1.875},
+      {k:"$20,000",v:0.9375},
+      {k:"$40,000",v:0.46875}
+    ];
+    var W=1060,H=230,L=96,R=210,T=34,B=40;
+    var s=svg("c-gate",W,H);
+    var pw=W-L-R,max=4.2;
+    var x=function(v){return L+v/max*pw;};
+    [0,1,2,3,4].forEach(function(g){
+      s.appendChild(el("line",{x1:x(g),y1:T-10,x2:x(g),y2:H-B,stroke:"var(--grid)","stroke-width":1}));
+      s.appendChild(txt(x(g),H-B+17,g+"%",{anchor:"middle",size:10,fill:"var(--ink-3)"}));
+    });
+    s.appendChild(el("line",{x1:x(3),y1:T-16,x2:x(3),y2:H-B,stroke:"var(--accent)",
+      "stroke-width":2,"stroke-dasharray":"5 4"}));
+    s.appendChild(txt(x(3),T-22,"your 3% target",{anchor:"middle",size:10,weight:600,fill:"var(--accent)"}));
+    var rowH=(H-T-B)/data.length,bh=22;
+    data.forEach(function(d,i){
+      var cy=T+i*rowH+rowH/2;
+      var col=d.fail?"var(--breach)":"var(--pass)";
+      s.appendChild(txt(L-14,cy+1,d.k,{anchor:"end",size:12,weight:500,fill:"var(--ink)",base:"middle"}));
+      var r=el("rect",{x:L,y:cy-bh/2,width:Math.max(2,x(d.v)-L),height:bh,rx:3,fill:col,
+        stroke:"var(--surface)","stroke-width":2});
+      var cash=(0.03*parseFloat(d.k.replace(/[$,]/g,""))*0.8);
+      hit(r,"<b>"+d.k+" account</b><br>needs "+d.v.toFixed(2)+"% for $150<br>3% pays you &nbsp;"+money(cash)+
+        (d.fail?"<br><b>below the $150 minimum</b>":""));
+      s.appendChild(r);
+      s.appendChild(txt(x(d.v)+10,cy+1,d.v.toFixed(2)+"% needed",{size:11,weight:600,fill:col,base:"middle"}));
+      if(d.fail)s.appendChild(txt(x(d.v)+120,cy+1,"← 3% pays only $120",
+        {size:10.5,fill:"var(--breach)",base:"middle",fam:'"IBM Plex Sans",sans-serif'}));
+    });
+    s.appendChild(el("line",{x1:L,y1:T-10,x2:L,y2:H-B,stroke:"var(--rule-2)","stroke-width":1}));
+  })();
+
+  /* ---------- 6+7. drawdown mechanics ---------- */
+  function ddChart(host,trailing){
+    var W=506,H=260,L=52,R=74,T=26,B=42;
+    var s=svg(host,W,H);
+    var pw=W-L-R,ph=H-T-B;
+    var eq=[0,.6,.4,1.1,.9,1.8,2.2,1.9,2.7,3.0];
+    var x=function(i){return L+i/(eq.length-1)*pw;};
+    var lo=-8,hi=5;
+    var y=function(v){return T+ph-((v-lo)/(hi-lo))*ph;};
+    [4,2,0,-2,-4,-6,-8].forEach(function(g){
+      s.appendChild(el("line",{x1:L,y1:y(g),x2:L+pw,y2:y(g),stroke:"var(--grid)","stroke-width":1}));
+      s.appendChild(txt(L-8,y(g)+4,(g>0?"+":"")+g+"%",{anchor:"end",size:9.5,fill:"var(--ink-3)"}));
+    });
+    s.appendChild(el("line",{x1:L,y1:y(0),x2:L+pw,y2:y(0),stroke:"var(--rule-2)","stroke-width":1.5}));
+    /* floor */
+    var peak=-99,fl=eq.map(function(v){peak=Math.max(peak,v);return trailing?peak-6:-6;});
+    var fd=fl.map(function(v,i){return (i?"L":"M")+x(i)+" "+y(v)}).join(" ");
+    var band=fd+" L "+x(eq.length-1)+" "+y(lo)+" L "+L+" "+y(lo)+" Z";
+    s.appendChild(el("path",{d:band,fill:"var(--breach)",opacity:.10,stroke:"none"}));
+    s.appendChild(el("path",{d:fd,fill:"none",stroke:"var(--breach)","stroke-width":2,
+      "stroke-dasharray":"6 4","stroke-linejoin":"round"}));
+    /* equity */
+    var ed=eq.map(function(v,i){return (i?"L":"M")+x(i)+" "+y(v)}).join(" ");
+    s.appendChild(el("path",{d:ed,fill:"none",stroke:"var(--accent)","stroke-width":2.5,
+      "stroke-linejoin":"round","stroke-linecap":"round"}));
+    /* gap marker at the end */
+    var i=eq.length-1, gap=eq[i]-fl[i];
+    var midY=(y(eq[i])+y(fl[i]))/2;
+    s.appendChild(el("line",{x1:x(i),y1:y(eq[i]),x2:x(i),y2:y(fl[i]),
+      stroke:"var(--ink)","stroke-width":1.5,"stroke-dasharray":"3 3"}));
+    /* end-caps so the measured span reads as a measurement */
+    [y(eq[i]),y(fl[i])].forEach(function(yy){
+      s.appendChild(el("line",{x1:x(i)-5,y1:yy,x2:x(i)+5,y2:yy,
+        stroke:"var(--ink)","stroke-width":1.5,"stroke-linecap":"round"}));
+    });
+    s.appendChild(el("rect",{x:x(i)+10,y:midY-12,width:60,height:24,rx:4,
+      fill:"var(--surface)",stroke:"var(--ink)","stroke-width":1.5}));
+    s.appendChild(txt(x(i)+40,midY+4,gap.toFixed(0)+"% room",
+      {anchor:"middle",size:10.5,weight:600,fill:"var(--ink)"}));
+    var c=el("circle",{cx:x(i),cy:y(eq[i]),r:5.5,fill:"var(--accent)",stroke:"var(--surface)","stroke-width":2});
+    hit(c,"<b>at +3% profit</b><br>"+(trailing?"trailing":"static")+" floor &nbsp;"+fl[i].toFixed(0)+
+      "%<br>room to breach &nbsp;"+gap.toFixed(0)+"%");
+    s.appendChild(c);
+    s.appendChild(txt(L,H-B+17,"start",{size:9.5,fill:"var(--ink-3)"}));
+    s.appendChild(txt(L+pw,H-B+17,"+3% banked",{size:9.5,fill:"var(--ink-3)",anchor:"end"}));
+    s.appendChild(txt(L+4,y(trailing?-3:-6)-7,trailing?"floor rises with equity":"floor never moves",
+      {size:9.5,fill:"var(--breach)",weight:500,fam:'"IBM Plex Sans",sans-serif'}));
+    s.appendChild(el("line",{x1:L,y1:T,x2:L,y2:T+ph,stroke:"var(--rule-2)","stroke-width":1}));
+  }
+  ddChart("c-static",false);
+  ddChart("c-trail",true);
+
+  /* ---------- 8. allocation ---------- */
+  (function(){
+    var data=[
+      {k:"8 × $5K",m:1221,p:144,f:97},
+      {k:"4 × $10K",m:2413,p:288,f:97},
+      {k:"2 × $20K",m:4902,p:390,f:93,best:true},
+      {k:"1 × $40K",m:9110,p:-289,f:80,risky:true}
+    ];
+    var W=1060,H=262,L=118,R=76,T=30,B=44;
+    var s=svg("c-alloc",W,H);
+    var pw=W-L-R,min=-600,max=9800,span=max-min;
+    var x=function(v){return L+(v-min)/span*pw;};
+    var zero=x(0);
+    [0,2000,4000,6000,8000].forEach(function(g){
+      s.appendChild(el("line",{x1:x(g),y1:T-8,x2:x(g),y2:H-B,
+        stroke:g===0?"var(--rule-2)":"var(--grid)","stroke-width":1}));
+      s.appendChild(txt(x(g),H-B+17,g?("$"+(g/1000)+"k"):"$0",{anchor:"middle",size:10,fill:"var(--ink-3)"}));
+    });
+    var rowH=(H-T-B)/data.length,bh=26;
+    data.forEach(function(d,i){
+      var cy=T+i*rowH+rowH/2;
+      var col=d.best?"var(--accent)":"var(--ink-3)";
+      s.appendChild(txt(L-14,cy-4,d.k,{anchor:"end",size:12,weight:d.best?600:500,
+        fill:"var(--ink)",base:"middle"}));
+      s.appendChild(txt(L-14,cy+11,d.f+"% funded",{anchor:"end",size:9.5,fill:"var(--ink-3)",base:"middle"}));
+      var r=el("rect",{x:zero,y:cy-bh/2,width:Math.max(2,x(d.m)-zero),height:bh,rx:4,fill:col,
+        opacity:d.best?1:.55,stroke:"var(--surface)","stroke-width":2});
+      hit(r,"<b>"+d.k+"</b><br>mean net &nbsp;"+money(d.m)+"<br>p10 &nbsp;"+money(d.p)+
+        "<br>P(funded) &nbsp;"+d.f+"%");
+      s.appendChild(r);
+      var pc=d.p<0?"var(--breach)":"var(--ink)";
+      s.appendChild(el("line",{x1:x(d.p),y1:cy-bh/2-5,x2:x(d.p),y2:cy+bh/2+5,
+        stroke:pc,"stroke-width":2.5,"stroke-linecap":"round"}));
+      s.appendChild(txt(x(d.m)+10,cy+1,money(d.m),{size:12,weight:600,
+        fill:d.best?"var(--accent)":"var(--ink-2)",base:"middle"}));
+      if(d.risky)s.appendChild(txt(x(d.p)-8,cy+1,money(d.p),
+        {size:10,weight:600,fill:"var(--breach)",anchor:"end",base:"middle"}));
+    });
+
+  })();
+})();
+</script>

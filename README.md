@@ -321,6 +321,188 @@ Do **not** increase risk after a winning week — that is exactly what preceded 
 
 ---
 
+# 🚀 Campaign Plan — $320 → 31 Dec 2026
+
+<div align="center">
+
+[![Budget](https://img.shields.io/badge/budget-%24320-1f6feb?style=for-the-badge)](#-campaign-plan--320--31-dec-2026)
+[![Horizon](https://img.shields.io/badge/horizon-84_trading_days-1f6feb?style=for-the-badge)](#%EF%B8%8F-the-clock)
+[![Stand flat](https://img.shields.io/badge/stand_flat_at_3%25-NO-da3633?style=for-the-badge)](#-should-you-stand-flat-at-3)
+[![Setup](https://img.shields.io/badge/EU_%2B_GU_only-1.5%25_risk-2ea043?style=for-the-badge)](#-recommended-configuration)
+
+`static drawdown` · `EU + GU only` · `3% payout target` · `$150 min after 80% split` · `14-day cycles`
+
+</div>
+
+## ⏱️ The Clock
+
+| | |
+|:--|--:|
+| Today → 31 Dec 2026 | **116 calendar days** |
+| Trading days | **84** |
+| Payout cycles available | **8.3** |
+| Days spent passing an evaluation | days *not* earning payouts |
+
+You are not funded yet, so the budget has to buy an evaluation **and** leave enough calendar behind it to actually collect. An evaluation that takes 25 trading days costs you 2.5 payout cycles — roughly a third of the campaign.
+
+## 🚧 The constraint you may not have priced in
+
+Your $150 minimum is **after** the 80% split, so the account must generate **$187.50 gross**. As a percentage that depends entirely on account size:
+
+| Account | 3% gross | Your 80% | Profit % needed for $150 | |
+|:--|--:|--:|--:|:--|
+| **$5,000** | $150 | **$120** | **3.75%** | ❌ 3% does not pay out |
+| $10,000 | $300 | $240 | 1.88% | ✅ |
+| $20,000 | $600 | $480 | 0.94% | ✅ |
+| $40,000 | $1,200 | $960 | 0.47% | ✅ |
+
+> **On a $5K account your 3% target is unreachable as a payout.** You would be standing flat at 3% having earned nothing withdrawable, then waiting a full cycle. The breakeven account size where 3% exactly clears $150 is **$6,250**. Anything smaller and your real target is 3.75%, not 3%.
+
+## 🛑 Should You Stand Flat At 3%?
+
+**No.** It was dominated in every configuration tested — not just on expected value, but usually on downside too.
+
+$10K account, planning-case edge, full campaign to 31 Dec:
+
+| Policy after +3% banked | Mean net | p10 (bad case) | P(profit) | Account death |
+|:--|--:|--:|--:|--:|
+| **Stand flat** *(your proposal)* | $721 | $126 | 93.1% | 1.5% |
+| Quarter size | $1,180 | $203 | 93.7% | 1.5% |
+| Half size | $1,612 | $246 | 93.7% | 1.6% |
+| **Keep full size** | **$2,420** | **$300** | 93.3% | 1.7% |
+
+*(1.5% risk. At 1.0% the ordering is identical; standing flat returns $384 against $1,187 for trading on.)*
+
+### Why standing flat feels safe but isn't
+
+You told me your drawdown is **static from the initial balance**. That single fact settles the question:
+
+```
+        equity
+  +3%   ████████████████  ← you are here, payout banked
+                          
+   0%   ────────────────  starting balance
+                          
+  -6%   ════════════════  drawdown floor  ← FIXED. does not rise with profit
+```
+
+Banked profit becomes **buffer**, not exposure. At +3% you are 9% above the floor instead of 6%. Standing flat protects a payout that was never seriously at risk — the per-cycle account death rate at your sizing is **1.5–1.7%** — while forfeiting 8–10 days of positive-expectancy trading.
+
+Dropping back under 3% does not destroy the money either. Profit stays in the account and carries into the next cycle, so a bad run **defers** a payout rather than deleting one. The cliff you are protecting against is much shallower than it looks.
+
+<details>
+<summary><b>Does the answer flip on a tighter drawdown?</b> — tested at 10%, 6% and 4% max DD</summary>
+
+<br>
+
+| Funded max DD | Best policy | Stand flat | Keep full size |
+|:--|:--|--:|--:|
+| 10% / 5% daily | keep full size | $721 | **$2,420** |
+| 6% / 3% daily | keep full size | $693 | **$2,375** |
+| 4% / 2% daily | keep full size | $656 | **$2,285** |
+
+**No.** Trading on wins under every drawdown rule tested. Standing flat only becomes correct if your drawdown is **trailing** — where profit buys no cushion because the floor rises with you. You confirmed it is static, so trade on.
+
+</details>
+
+## 💰 What To Buy With $320
+
+⚠️ **Prices below are placeholders — verify The5ers' actual current pricing.** The *ranking* is robust; the dollar figures scale with what you really pay.
+
+Expected **net cash by 31 Dec** (payouts minus every fee spent), sequential re-buys on failure:
+
+| Buy | Attempts | Optimistic | **Planning** | Pessimistic | P(get funded) | p10 |
+|:--|--:|--:|--:|--:|--:|--:|
+| 8 × $5K @ $39 | 8 | $3,029 | $1,221 | $306 | 97% | $144 |
+| 4 × $10K @ $79 | 4 | $6,082 | $2,413 | $580 | 97% | $288 |
+| **2 × $20K @ $149** | **2** | **$11,956** | **$4,902** | **$1,203** | **93%** | **$390** |
+| 1 × $40K @ $289 | 1 | $22,913 | $9,110 | $2,026 | **80%** | **−$289** |
+
+*(1.5% risk. Optimistic = full measured +0.48R; Planning = half; Pessimistic = quarter.)*
+
+**The $40K has the highest expected value in every scenario and the worst downside in every scenario** — one attempt, no retry, and a p10 of losing the entire $289. The $20K keeps a second attempt in reserve for ~40% of the EV give-up.
+
+> 🎯 **Recommendation: two attempts, not one.** With an edge measured on 76 trades, the retry option is worth more than the extra account size. Buy the largest account you can afford **twice** — on these placeholder prices that is $20K; at real prices, whatever size lets you fail once and go again.
+
+## 🎲 Reality Check On These Numbers
+
+The projections swing by **10×** depending on an assumption you cannot yet verify — whether the +0.48R filtered edge is real or an artefact of having chosen the filter on this data.
+
+| Edge assumption | Mean net ($10K, 1.0%) |
+|:--|--:|
+| Point estimate treated as truth *(naive)* | $3,626 |
+| + estimation uncertainty | $3,771 |
+| 75% of measured edge | $2,446 |
+| **50% of measured edge** ← plan on this | **$1,306** |
+| 25% of measured edge | $306 |
+| Zero edge *(control)* | **−$79** |
+
+Every campaign simulation draws a **bootstrap resample of your 76 trades once per run** and lives with it for the whole campaign. That is what carries estimation error into the spread — without it, a 76-trade point estimate gets treated as ground truth and the model prints fantasy.
+
+**Plan on the half-edge row. Treat anything above it as upside.**
+
+## ✅ Recommended Configuration
+
+| Decision | Setting | Why |
+|:--|:--|:--|
+| **Instruments** | EUR/USD + GBP/USD only | 3.3× annual payout at a quarter of the blow-up risk vs all pairs |
+| **Account** | Largest you can buy **twice** | Retry option beats size when the edge has 76 observations |
+| **Risk/trade** | **1.5%** | Against a deadline, the higher end of your range wins — you need to *reach* 8% before the calendar runs out. See caveat below. |
+| **After +3%** | **Keep trading full size** | Dominates standing flat on mean, median and p10 |
+| **Withdrawals** | Leave ~2% in the account | Nearly doubles annual payout and halves death rate vs withdrawing everything |
+| **Daily cap** | 3 trades, stop at −2R | Costs nothing in expectancy, removes daily-limit busts |
+| **Never** | Raise risk after a winning week | Exactly what preceded the −$201 drawdown in account B |
+
+<details>
+<summary><b>⚠️ Why 1.5% here contradicts the 0.5% in the analysis above</b></summary>
+
+<br>
+
+They answer different questions. **0.5% maximises probability of passing** with unlimited time. **1.5% maximises expected cash against a fixed deadline**, because at 1.0% you frequently *time out* — you never reach the 8% target before December, and a evaluation that never finishes pays exactly nothing.
+
+This is a deadline artefact, not a change of view on sizing. It is only defensible because:
+- you are on **static** drawdown, so profit builds real buffer
+- you are trading the **filtered** set, where 1.5% survives
+- the campaign **ends** on 31 Dec — there is no long run to be ruined in
+
+**If you extend past December, drop back to 0.75–1.0%.** At 1.5% the annual account-death rate is 25–32%; that is survivable for one 4-month sprint and not survivable as a career.
+
+</details>
+
+## 📆 Execution Sequence
+
+```mermaid
+flowchart LR
+    A["Sep 6<br/>$320 budget"] --> B["Buy largest account<br/>affordable TWICE"]
+    B --> C{"Evaluation<br/>8% target<br/>1.5% risk<br/>EU + GU only"}
+    C -->|"pass<br/>median ~8-15 td"| D["Funded"]
+    C -->|"fail or 25 td elapsed"| E["Re-buy once"]
+    E --> C
+    D --> F["Trade full cycles<br/>NO standing flat"]
+    F --> G["Every 14 days:<br/>withdraw above 2% buffer"]
+    G --> F
+    G --> H["Dec 31<br/>planning case ~$4.9K<br/>on 2x $20K"]
+
+    style A fill:#12283d,stroke:#1f6feb,color:#f0f6fc
+    style D fill:#1b3a2a,stroke:#2ea043,color:#f0f6fc
+    style H fill:#1b3a2a,stroke:#2ea043,color:#f0f6fc
+    style E fill:#3d2b1f,stroke:#d29922,color:#f0f6fc
+```
+
+**Abandon rule:** if an evaluation has not passed within **25 trading days**, re-buy rather than grinding on. Against a fixed deadline a slow pass costs the same as a failed one — it eats the cycles the payouts need.
+
+## ⚠️ What Would Change This Answer
+
+| If… | Then |
+|:--|:--|
+| Drawdown turns out to be **trailing** | Standing flat becomes correct — profit buys no cushion |
+| Your account is **$5K** | Real target is 3.75%, not 3%; 3% pays you nothing |
+| Real prices differ from the placeholders | Re-run `python3 src/plan.py` with actual figures |
+| The edge is nearer the **quarter** case | The campaign is roughly break-even; do not add capital |
+| You extend past **31 Dec** | Drop to 0.75–1.0% risk — 1.5% is a sprint setting only |
+
+---
+
 ## ⚠️ Limitations
 
 - **118 unique signals is a small sample.** ~299 are needed for 80% power at the observed effect size. Every conclusion here is provisional.
@@ -329,16 +511,23 @@ Do **not** increase risk after a winning week — that is exactly what preceded 
 - **Account size is inferred** from loss clustering, not stated. The percentage figures depend on it.
 - **Prop firm rules are modelled generically.** The three rule sets bracket common configurations; verify your program's actual daily limit, drawdown basis (static vs trailing), and target before acting.
 - **No slippage or spread widening beyond what is already in the fills.** Live execution during news can be worse.
+- **Evaluation prices are placeholders.** `src/plan.py` ships with estimated figures; substitute The5ers' real pricing before acting. The ranking logic survives, the dollar amounts do not.
+- **Evaluation and funded rule sets are assumed**, not confirmed: 8% single-step target, 5% daily / 10% max drawdown, static basis. Sensitivity to the funded drawdown is tested at 10%, 6% and 4% and the stopping conclusion holds throughout, but verify your program's actual numbers.
+- **The campaign model assumes ~1.65 trades/day on EU+GU**, taken from the filtered history. Trading more frequently than that raises daily-limit exposure beyond what is modelled.
+- **1.5% risk is a deadline-specific recommendation.** It is not a sustainable long-run setting: annual account-death rate at that sizing is 25-32%.
 
 ---
 
 ## 🔧 Reproducing This
 
 ```bash
-python3 tests/test_model.py     # verify P&L model against broker figures
-python3 src/report.py           # regenerate results.json
-python3 src/analyze.py          # raw analysis dump
+python3 tests/test_model.py        # verify P&L model against broker figures
+python3 src/report.py             # regenerate results.json  (edge analysis)
+python3 src/plan.py --print       # regenerate plan_results.json  (campaign plan)
+python3 src/analyze.py            # raw analysis dump
 ```
+
+Edit `PRICES`, `BUDGET`, `RULES` and `DEADLINE` at the top of `src/plan.py` to re-run the campaign against your real numbers.
 
 | File | Purpose |
 |:--|:--|
@@ -346,6 +535,9 @@ python3 src/analyze.py          # raw analysis dump
 | `src/loader.py` | CSV parsing and normalisation |
 | `src/stats.py` | t-tests, bootstrap CIs, drawdown, Kelly, SQN — no dependencies |
 | `src/montecarlo.py` | Prop-firm rule simulation with guardrails |
+| `src/payout_cycle.py` | Payout-cycle stopping policies and buffer retention |
+| `src/allocation.py` | End-to-end budget → deadline campaign, with edge uncertainty |
+| `src/plan.py` | Builds `plan_results.json` — the $320 campaign |
 | `src/analyze.py` | Edge, segmentation, regime detection, dedup |
 | `src/report.py` | Builds `results.json` |
 | `tests/test_model.py` | Reconciliation and primitive checks |
@@ -359,8 +551,8 @@ Pure Python 3 standard library. No dependencies.
 ### Bottom line
 
 **The edge is probably real and it lives in EUR/USD and GBP/USD.**
-**The sizing is what would have cost you the account.**
-**Cut the minors, halve the risk, cap the day — the strategy does the rest.**
+**Do not stand flat at 3% — your drawdown is static, so banked profit is buffer, not exposure.**
+**Buy an account you can afford to fail at twice, and plan on half the measured edge.**
 
 <sub>Analysis is descriptive, not financial advice. Past results do not guarantee future performance.</sub>
 

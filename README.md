@@ -331,7 +331,7 @@ Do **not** increase risk after a winning week — that is exactly what preceded 
 [![Horizon](https://img.shields.io/badge/horizon-84_trading_days-1f6feb?style=for-the-badge)](#%EF%B8%8F-the-clock)
 [![Stand flat](https://img.shields.io/badge/stand_flat_at_3%25-NO-da3633?style=for-the-badge)](#-should-you-stand-flat-at-3)
 [![Buy](https://img.shields.io/badge/buy-2_%C3%97_%2425K_%40_%24176-2ea043?style=for-the-badge)](#-what-to-buy-with-400)
-[![Cap](https://img.shields.io/badge/hard_cap-%24528_%C2%B7_3_attempts-da3633?style=for-the-badge)](#-the-spending-cap)
+[![Cap](https://img.shields.io/badge/next_attempt-70%25_lose_the_fee-da3633?style=for-the-badge)](#-the-spending-cap--revised-29-sep)
 
 `static drawdown` · `EU + GU only` · `3% payout target` · `$150 min after 80% split` · `14-day cycles`
 
@@ -482,37 +482,42 @@ This is a deadline artefact, not a change of view on sizing. It is only defensib
 
 </details>
 
-## 🛑 The Spending Cap
+## 🛑 The Spending Cap — revised 29 Sep
 
-**Stop at three attempts — $528.** Failing is evidence, not just cost, so the cap is set where the next attempt stops paying for itself.
+> ⚠️ **The earlier "3 attempts / $528" cap is withdrawn.** It compared the fourth attempt's median gain against its $176 fee when that fee had already been subtracted, and it averaged over the whole campaign instead of asking what is true at the moment you have actually failed. It also allowed no chance of a negative edge, and assumed a 1-step evaluation with 84 days left.
 
-| Cap | Max spend | Median outcome | Gain over previous | P(funded) |
-|:--|--:|--:|--:|--:|
-| 1 attempt | $176 | $1,275 | — | 68.8% |
-| 2 attempts | $352 | $3,233 | **+$1,958** | 84.5% |
-| **3 attempts** | **$528** | **$3,779** | **+$546** | 91.5% |
-| 4 attempts | $704 | $3,810 | +$31 | 94.9% |
-| 5 attempts | $880 | $3,853 | +$43 | 96.2% |
+Recomputed for the real decision point — one more **$25K 2-step** attempt at **$176**, **63 trading days** left, belief updated for the failures so far, 15% prior weight on a negative edge:
 
-*(Edge drawn from a prior each run rather than assumed — the honest "what happens to me" frame.)*
+| Failures so far | P(just lose the fee) | Median | Mean | P(profit) |
+|--:|--:|--:|--:|--:|
+| 0 | 59% | −$176 | $3,421 | 41% |
+| 1 | **70%** | −$176 | $2,064 | **30%** |
+| 2 | 75% | −$176 | $1,459 | 25% |
+| 3 | 81% | −$176 | $976 | 19% |
 
-Value collapses because **P(funded) saturates**: 69% → 85% → 92% → 95%, each attempt buying about half of what the last did while the fee stays flat.
+**Every further attempt is more likely than not to cost exactly its fee.** The average stays positive only because the structure caps your loss at the fee while leaving the upside open — a minority of runs pay well. That is a lottery ticket with positive expectancy, not a bet that usually pays.
 
-### Two failures should change your mind
+The calendar is *not* the driver: moving the same attempt to January (125 days of runway) raises the mean but leaves P(profit) unchanged at ~30%. What moves it is what a failure implies about the edge.
 
-| Consecutive failures | P(edge is at least half of measured) |
-|--:|--:|
-| 0 | 55% |
-| 2 | **26%** |
-| 3 | 17% |
+### Rescue before replacing
 
-Two failures are **24× more likely** with no edge than with the measured one.
+A live account is already paid for. When the edge is positive, smaller size raises the chance of reaching the target before the floor — it only costs time; with no edge, size barely matters. Phase-1 evaluation, planning edge:
 
-### What the $528 buys
+| Now at | Flat 1.5% | Flat 0.5% | **Ladder** |
+|:--|--:|--:|--:|
+| −4% | 59% pass · 59% by 31 Dec | 77% · 58% | **73% · 67%** |
+| −6% | 47% · 47% | 69% · 50% | **66% · 60%** |
+| −8% | 34% · 34% | 51% · 37% | **49% · 43%** |
 
-Worst case **−$528** (8.2% chance) · median **$3,806** · **67%** chance of ending ahead · **92%** chance of getting funded at some point.
+**Ladder:** 0.5% below −3%, 1.0% from −3% to breakeven, 1.5% once in profit. Best odds of passing *by the deadline* in every row, and it does not cost anything if the edge is absent.
 
-> ⚠️ **A zero-edge trader passes this evaluation 48% of the time.** An 8% target against a 10% drawdown limit at 1.5% risk is close to a coin flip for someone with no skill. So failing is weaker evidence against you than it feels — which is why the cap is three, not one. But **passing is also weak evidence for you.** Getting funded does not confirm the edge; don't let a pass talk you into raising risk.
+### The rule now
+
+1. **Do not buy a replacement while the current account is alive.** Ladder it.
+2. Its outcome is free evidence. If it dies *while following the ladder*, stop buying for 2026.
+3. If you buy anyway, that is a legitimate positive-EV choice — but set the dollar limit before the account dies, and only spend money you would not miss.
+
+Reproduce: `python3 src/rescue.py`
 
 ## 📆 Execution Sequence
 
@@ -585,6 +590,8 @@ Edit `PRICES`, `BUDGET`, `RULES` and `DEADLINE` at the top of `src/plan.py` to r
 | `src/payout_cycle.py` | Payout-cycle stopping policies and buffer retention |
 | `src/allocation.py` | End-to-end budget → deadline campaign, with edge uncertainty |
 | `src/plan.py` | Builds `plan_results.json` — the $320 campaign |
+| `src/stoprule.py` | Bayesian update and campaign-level stop analysis (superseded for the live decision by `rescue.py`) |
+| `src/rescue.py` | Rescue sizing for a drawn-down account, and the conditional value of one more attempt |
 | `campaign-brief.html` | Standalone visual brief — charts + full write-up ([published](https://claude.ai/code/artifact/df5b5c00-30f6-440c-81af-22330ff3dc7d)) |
 | `src/analyze.py` | Edge, segmentation, regime detection, dedup |
 | `src/report.py` | Builds `results.json` |

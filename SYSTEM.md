@@ -1,6 +1,6 @@
 # The System
 
-*FundingPips $25K · Phase 1 · written 29 Sep 2026 at −7.1% · sizing revised: 1% floor in evaluations*
+*FundingPips $25K · Phase 1 · written 29 Sep 2026 at −7.1% · sizing revised at −3%: flat 1.5% in evaluations*
 
 ## Why this exists
 
@@ -34,44 +34,38 @@ Two kinds, labelled honestly. **EDGE** rules define the conditions the measured 
 | 1 | EDGE | **EUR/USD and GBP/USD only.** Nothing else, including gold and indices. |
 | 2 | EDGE | **No entries 08:00–08:59 UTC** (16:00–16:59 at UTC+8). |
 | 3 | EDGE | **Stop at least 8 pips.** Tighter setups are not the style the edge was measured on, and cost more than 6% of the risk in commission alone. |
-| 4 | RISK | **Risk = 1% of the initial balance — $250 — on every evaluation trade.** Fixed. Never raised after a win, never cut after a loss. |
-| 5 | RISK | **One position at a time.** No adding, averaging, or second entries — otherwise $250 is not your real risk. |
+| 4 | RISK | **Risk = 1.5% of the initial balance — $375 — on every evaluation trade.** Fixed. Never raised after a win, never cut after a loss. |
+| 5 | RISK | **One position at a time.** No adding, averaging, or second entries — otherwise $375 is not your real risk. |
 | 6 | RISK | **Two losses in a day (−2R): done for the day.** |
 | 7 | RISK | **Break any rule: done for the day**, and the trade is logged as a breach. |
 
 ## Sizing
 
-**$250 per trade (1% of the $25,000 initial balance), in both evaluation phases.**
+**$375 per trade (1.5% of the $25,000 initial balance), in both evaluation phases.**
 
 | Stop | 8p | 10p | 12p | 15p | 20p | 25p |
 |:--|--:|--:|--:|--:|--:|--:|
-| **Lots** | 2.94 | 2.38 | 2.00 | 1.61 | 1.21 | 0.98 |
+| **Lots** | 4.41 | 3.57 | 3.00 | 2.41 | 1.82 | 1.47 |
 
-Lots are sized so the stop-out loss **including $5/lot commission** is $250, and rounded **down**. For any other stop:
+Lots are sized so the stop-out loss **including $5/lot commission** is $375, and rounded **down**. For any other stop:
 
 ```
-lots = 250 / (stop_pips × 10 + 5)        → round down to 0.01
+lots = 375 / (stop_pips × 10 + 5)        → round down to 0.01
 ```
 
-### Why flat 1%, from −7.1%
+### From −3%
 
-Both phases, planning-case edge, daily stop in force:
+The account came back from −7.1% to −3%. Both phases, planning-case edge, two losses ends the day, ~60 trading days left:
 
 | Sizing | Passes Phase 1 eventually | Funded by 31 Dec | If there is no edge |
 |:--|--:|--:|--:|
-| **Flat 1%** | **47%** | **39%** | 21% |
-| 1%, stepping to 1.5% at +3% | 47% | 40% | 21% |
-| Flat 1.5% *(the September plan)* | 39% | 33% | 21% |
-| Flat ~2% *(September, as traded)* | 38% | 31% | 19% |
-| 0.25 / 0.5 / 1 / 1.5% ladder *(proposed, declined)* | 67% | 38% | 29% |
+| Flat 1% | 70% | 57% | 39% |
+| **Flat 1.5%** | **64%** | **54%** | 38% |
+| 1% until breakeven, then 1.5% | 69% | 57% | 38% |
 
-With 1% as the floor, nothing above it helped: stepping up once in profit is within simulation noise, and 1.5% flat is clearly worse. So the floor is also the setting.
+1.5% costs about six points of eventual survival and three points of the December goal against 1% — a much smaller gap than from −7.1%, where flat 1% was used. The hybrid row matches flat 1% while trading 1.5% as soon as the account is green.
 
-**What the floor costs:** the account breaches before passing about **53%** of the time, against ~33% on the smaller-rung ladder. It does *not* cost the December goal — funded-by-31-Dec is the same either way.
-
-**The margin right now:** the floor is $725 away. At $250 per trade, **the third consecutive loss breaches the account.** Rule 6 means that can never happen inside a single day — two losses end it — so the earliest possible breach is the first loss of a later day.
-
-A payout before 31 Dec is a long shot. **Getting funded is the realistic goal.**
+**The margin now:** the floor is $1,750 away. At $375 per trade, **the fifth straight loss breaches the account** — and since two losses end the day, that takes at least three losing days in a row.
 
 ## Before every trade
 
@@ -82,7 +76,7 @@ This is a sequence — each step has to pass before the next.
 3. Is nothing else open?
 4. Is today's realised loss better than −2R?
 5. Is the stop at least 8 pips?
-6. Lots for $250 at this stop, from the table, rounded down.
+6. Lots for $375 at this stop, from the table, rounded down.
 7. Log it — pair, time, stop, lots — **before** clicking.
 
 Any "no" → no trade.

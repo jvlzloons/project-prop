@@ -460,7 +460,7 @@ Every campaign simulation draws a **bootstrap resample of your 76 trades once pe
 |:--|:--|:--|
 | **Instruments** | EUR/USD + GBP/USD only | 3.3× annual payout at a quarter of the blow-up risk vs all pairs |
 | **Account** | **2 × $25K @ $176** | Largest you can afford to fail at once; retry beats size on a 76-trade edge |
-| **Risk/trade** | **1% flat in evaluations** — superseded 29 Sep, see [SYSTEM.md](SYSTEM.md) | From −7.1%, flat 1% beat 1.5% on every measure (47% vs 39% eventual pass; 39% vs 33% funded by 31 Dec). The original 1.5% case below assumed a fresh account, not one 2.9% from its floor. |
+| **Risk/trade** | **1.5% flat in evaluations** — see [SYSTEM.md](SYSTEM.md) | Chosen at −3%. Costs ~6pp of eventual Phase 1 pass and ~3pp of funded-by-31-Dec against 1%. (1% was used while the account sat at −7.1%, where the gap was wider.) |
 | **After +3%** | **Keep trading full size** | Dominates standing flat on mean, median and p10 |
 | **Withdrawals** | Leave ~2% in the account | Nearly doubles annual payout and halves death rate vs withdrawing everything |
 | **Daily cap** | 3 trades, stop at −2R | Costs nothing in expectancy, removes daily-limit busts |

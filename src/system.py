@@ -22,11 +22,12 @@ MIN_STOP_PIPS = 8.0
 BLOCKED_UTC_HOUR = 8
 DAILY_STOP_R = 2
 
-# Risk as a fraction of the INITIAL balance. Evaluations run at a flat 1%:
-# that is the floor the trader set, and from -7.1% no ladder that stays at or
-# above it beat flat 1% (stepping to 1.5% in profit was within noise; flat
-# 1.5% was clearly worse).
-EVAL_RISK = 0.010
+# Risk as a fraction of the INITIAL balance. Evaluations run at a flat 1.5%,
+# the trader's choice once the account recovered to -3%. From there it costs
+# ~6pp of eventual Phase 1 pass (64% vs 70% at 1%) and ~3pp of funded-by-
+# 31-Dec (54% vs 57%); 1% until breakeven then 1.5% matched flat 1%.
+# (From -7.1% the gap was wider and flat 1% was used; see git history.)
+EVAL_RISK = 0.015
 LADDER = [(-1.00, EVAL_RISK)]
 
 # Kept for comparison: the deeper ladder proposed on 29 Sep. Better odds of
@@ -37,7 +38,7 @@ RULES = [
     ("EDGE", "EUR/USD and GBP/USD only"),
     ("EDGE", "No entries 08:00-08:59 UTC"),
     ("EDGE", f"Stop at least {MIN_STOP_PIPS:.0f} pips"),
-    ("RISK", "Risk = 1% of the initial balance per trade in evaluations, fixed"),
+    ("RISK", "Risk = 1.5% of the initial balance per trade in evaluations, fixed"),
     ("RISK", "One position at a time -- no adding, averaging, or second entries"),
     ("RISK", f"Daily stop at -{DAILY_STOP_R}R: done for the day"),
     ("RISK", "Any rule broken: done for the day, and the trade is logged as a breach"),

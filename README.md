@@ -12,7 +12,7 @@
 
 `Apr 1 – Jul 16 2025` · `The5ers #25185547 + #25260145` · every figure reproducible via `python3 src/report.py`
 
-**📄 [Read the visual campaign brief →](https://claude.ai/code/artifact/df5b5c00-30f6-440c-81af-22330ff3dc7d)**
+**📄 [Read the visual campaign brief →](https://claude.ai/code/artifact/df5b5c00-30f6-440c-81af-22330ff3dc7d)**  ·  **🧭 [The System — rules, ladder, lot sizes →](SYSTEM.md)**
 
 </div>
 
@@ -592,6 +592,9 @@ Edit `PRICES`, `BUDGET`, `RULES` and `DEADLINE` at the top of `src/plan.py` to r
 | `src/plan.py` | Builds `plan_results.json` — the $320 campaign |
 | `src/stoprule.py` | Bayesian update and campaign-level stop analysis (superseded for the live decision by `rescue.py`) |
 | `src/rescue.py` | Rescue sizing for a drawn-down account, and the conditional value of one more attempt |
+| `src/system.py` | The rule set, ladder sizing, lot calculator, two-phase rescue odds, and plan-compliance audit |
+| `data/fundingpips_25k_phase1.csv` | FundingPips $25K Phase 1 trades, 10–29 Sep 2026 |
+| `SYSTEM.md` | **The trading rulebook** |
 | `campaign-brief.html` | Standalone visual brief — charts + full write-up ([published](https://claude.ai/code/artifact/df5b5c00-30f6-440c-81af-22330ff3dc7d)) |
 | `src/analyze.py` | Edge, segmentation, regime detection, dedup |
 | `src/report.py` | Builds `results.json` |

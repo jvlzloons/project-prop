@@ -22,18 +22,22 @@ MIN_STOP_PIPS = 8.0
 BLOCKED_UTC_HOUR = 8
 DAILY_STOP_R = 2
 
-# Risk as a fraction of the INITIAL balance, stepped by the account's level.
-# Deeper than the September ladder: at -7.1% there is only 2.9% of room.
-LADDER = [(-1.00, 0.0025),   # below -6%
-          (-0.06, 0.0050),   # -6% to -3%
-          (-0.03, 0.0100),   # -3% to breakeven
-          (0.00, 0.0150)]    # in profit
+# Risk as a fraction of the INITIAL balance. Evaluations run at a flat 1%:
+# that is the floor the trader set, and from -7.1% no ladder that stays at or
+# above it beat flat 1% (stepping to 1.5% in profit was within noise; flat
+# 1.5% was clearly worse).
+EVAL_RISK = 0.010
+LADDER = [(-1.00, EVAL_RISK)]
+
+# Kept for comparison: the deeper ladder proposed on 29 Sep. Better odds of
+# eventually passing from -7.1% (67% vs 47%), declined in favour of a 1% floor.
+CONSERVATIVE_LADDER = [(-1.00, 0.0025), (-0.06, 0.0050), (-0.03, 0.0100), (0.00, 0.0150)]
 
 RULES = [
     ("EDGE", "EUR/USD and GBP/USD only"),
     ("EDGE", "No entries 08:00-08:59 UTC"),
     ("EDGE", f"Stop at least {MIN_STOP_PIPS:.0f} pips"),
-    ("RISK", "Risk = ladder level for the current account level, never chosen"),
+    ("RISK", "Risk = 1% of the initial balance per trade in evaluations, fixed"),
     ("RISK", "One position at a time -- no adding, averaging, or second entries"),
     ("RISK", f"Daily stop at -{DAILY_STOP_R}R: done for the day"),
     ("RISK", "Any rule broken: done for the day, and the trade is logged as a breach"),

@@ -30,7 +30,7 @@ PLANS = {
 P_TRADE_DAY = 0.60
 
 
-def make_sampler(rng, r_pop, edge_fraction):
+def make_sampler(rng, r_pop, edge_fraction, boot=None):
     """Draw R-multiples for one simulated world.
 
     Bootstraps the trades (estimation uncertainty), then sets the win rate so
@@ -39,7 +39,8 @@ def make_sampler(rng, r_pop, edge_fraction):
     """
     n = len(r_pop)
     m = sum(r_pop) / n
-    boot = [r_pop[rng.randrange(n)] for _ in range(n)]
+    if boot is None:
+        boot = [r_pop[rng.randrange(n)] for _ in range(n)]
     wins = [r for r in boot if r > 0] or [max(r_pop)]
     losses = [r for r in boot if r <= 0] or [min(r_pop)]
     w, l = sum(wins) / len(wins), sum(losses) / len(losses)
@@ -50,6 +51,7 @@ def make_sampler(rng, r_pop, edge_fraction):
         if rng.random() < p:
             return wins[rng.randrange(len(wins))]
         return losses[rng.randrange(len(losses))]
+    draw.boot = boot          # lets a later phase keep this world, e.g. with a trimmed edge
     return draw
 
 

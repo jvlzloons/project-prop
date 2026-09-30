@@ -37,7 +37,10 @@ MODELS = {
 
 def simulate(model, r_pop, tpd, *, risk, split, cycle, edge_fraction=0.5, horizon=125,
              payout_threshold=0.03, retain=0.02, account=25_000, profit_days_mode="gate",
-             sims=3000, seed=101):
+             funded_edge_scale=1.0, sims=3000, seed=101):
+    """funded_edge_scale shrinks the edge on the funded account only -- e.g.
+    for rules that bite there but not in the evaluation (1-Step Flex force-
+    closes positions at 20:45 UTC; trades held past it made 9% of profit)."""
     rng = random.Random(seed)
     risk = min(risk, model.get("risk_cap", risk))
     trailing = model.get("trailing", False)
@@ -92,6 +95,8 @@ def simulate(model, r_pop, tpd, *, risk, split, cycle, edge_fraction=0.5, horizo
         if ok and day < horizon:
             funded_n += 1
             funded_days.append(day)
+            if funded_edge_scale != 1.0:          # same world, trimmed edge
+                draw = make_sampler(rng, r_pop, edge_fraction * funded_edge_scale, boot=draw.boot)
             eq, hwm, banked, since, best, recent = 0.0, 0.0, 0.0, 0, 0.0, []
             while day < horizon:
                 day += 1

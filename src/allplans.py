@@ -37,7 +37,7 @@ MODELS = {
 
 def simulate(model, r_pop, tpd, *, risk, split, cycle, edge_fraction=0.5, horizon=125,
              payout_threshold=0.03, retain=0.02, account=25_000, profit_days_mode="gate",
-             funded_edge_scale=1.0, sims=3000, seed=101):
+             funded_edge_scale=1.0, funded_risk=None, sims=3000, seed=101):
     """funded_edge_scale shrinks the edge on the funded account only -- e.g.
     for rules that bite there but not in the evaluation (1-Step Flex force-
     closes positions at 20:45 UTC; trades held past it made 9% of profit)."""
@@ -92,7 +92,10 @@ def simulate(model, r_pop, tpd, *, risk, split, cycle, edge_fraction=0.5, horizo
 
         # ---- funded
         cash, paid = 0.0, 0
+        eval_risk = risk
         if ok and day < horizon:
+            if funded_risk is not None:            # trade_day() reads `risk` late-bound
+                risk = funded_risk
             funded_n += 1
             funded_days.append(day)
             if funded_edge_scale != 1.0:          # same world, trimmed edge
@@ -135,6 +138,7 @@ def simulate(model, r_pop, tpd, *, risk, split, cycle, edge_fraction=0.5, horizo
                 banked, best = 0.0, 0.0
             if not dead:
                 alive_n += 1
+        risk = eval_risk
         paid_n += paid > 0
         nets.append(cash - model["price"])
 
@@ -169,18 +173,23 @@ FLEX1 = dict(price=255, target=0.12, daily=0.03, dd=0.12,
              monthly_consistency=0.35, monthly_days=(7, 0.005), min_reward=0.01,
              reset_price=204)                  # 20% off, within 7 days of a breach
 
+# FundingPips announcement (late Sep 2026): Risk Per Trade Idea, the Striking
+# System and Profit Concentration removed on all evaluations and Master
+# accounts except Zero -- for NEW purchases only. Daily loss customisable.
+FLEX1_NEW = dict(FLEX1, strike_loss=None)
+
 
 def simulate_flex1(r_pop, tpd, *, eval_risk, master_risk, cycle="bi-weekly",
                    payout_threshold=0.03, retain=0.02, edge_fraction=0.5,
                    funded_edge_scale=0.440 / 0.482, horizon=125, account=25_000,
-                   sims=4000, seed=131):
+                   rules=None, sims=4000, seed=131):
     """One 1-Step Flex purchase, with separate risk in evaluation and Master.
 
     Master rules modelled: the Striking System (2nd strike halves the split,
     3rd sets it to 20%, 4th breaches), the 20:45 UTC auto-close (funded edge
     trimmed by funded_edge_scale), and the reward cycle's eligibility rules.
     """
-    m = FLEX1
+    m = rules or FLEX1
     rng = random.Random(seed)
     base_split, cyc = m["cycles"][cycle]
     nets, funded, paid_any, breached_m, strikes_all, fdays = [], 0, 0, 0, [], []
@@ -224,6 +233,8 @@ def simulate_flex1(r_pop, tpd, *, eval_risk, master_risk, cycle="bi-weekly",
             eq, banked, since, best, pdays = 0.0, 0.0, 0, 0.0, 0
 
             def strike(pnl):
+                if m["strike_loss"] is None:
+                    return False
                 if -pnl >= m["strike_loss"] - 1e-12:
                     strikes[0] += 1
                 return strikes[0] >= 4

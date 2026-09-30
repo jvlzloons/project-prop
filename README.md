@@ -593,6 +593,7 @@ Edit `PRICES`, `BUDGET`, `RULES` and `DEADLINE` at the top of `src/plan.py` to r
 | `src/stoprule.py` | Bayesian update and campaign-level stop analysis (superseded for the live decision by `rescue.py`) |
 | `src/rescue.py` | Rescue sizing for a drawn-down account, and the conditional value of one more attempt |
 | `src/system.py` | The rule set, ladder sizing, lot calculator, two-phase rescue odds, and plan-compliance audit |
+| `src/plans.py` | FundingPips plan comparison with daily-limit breaches, no-trade days, and a win-rate edge model |
 | `data/fundingpips_25k_phase1.csv` | FundingPips $25K Phase 1 trades, 10–29 Sep 2026 |
 | `SYSTEM.md` | **The trading rulebook** |
 | `campaign-brief.html` | Standalone visual brief — charts + full write-up ([published](https://claude.ai/code/artifact/df5b5c00-30f6-440c-81af-22330ff3dc7d)) |

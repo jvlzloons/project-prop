@@ -36,7 +36,7 @@ Two kinds, labelled honestly. **EDGE** rules define the conditions the measured 
 | 3 | EDGE | **Stop at least 8 pips.** Tighter setups are not the style the edge was measured on, and cost more than 6% of the risk in commission alone. |
 | 4 | RISK | **Risk = 1.5% of the initial balance — $375 — on every evaluation trade.** Fixed. Never raised after a win, never cut after a loss. |
 | 5 | RISK | **One position at a time.** No adding, averaging, or second entries — otherwise $375 is not your real risk. |
-| 6 | RISK | **Two losses in a day (−2R): done for the day.** |
+| 6 | RISK | **Two losses in a day (−2R): done for the day. On a 3%-daily-limit account, one loss ends the day** — a second 1.5% loss reaches the limit and breaches the account. |
 | 7 | RISK | **Break any rule: done for the day**, and the trade is logged as a breach. |
 
 ## Sizing
@@ -55,17 +55,33 @@ lots = 375 / (stop_pips × 10 + 5)        → round down to 0.01
 
 ### From −3%
 
-The account came back from −7.1% to −3%. Both phases, planning-case edge, two losses ends the day, ~60 trading days left:
+The account came back from −7.1% to −3%. Both phases, planning-case edge, 66 trading days to 31 Dec. *(Corrected 30 Sep: a daily-limit hit is a breach, only ~60% of weekdays have a qualifying trade, and a weaker edge lowers the win rate rather than enlarging losses.)*
 
-| Sizing | Passes Phase 1 eventually | Funded by 31 Dec | If there is no edge |
-|:--|--:|--:|--:|
-| Flat 1% | 70% | 57% | 39% |
-| **Flat 1.5%** | **64%** | **54%** | 38% |
-| 1% until breakeven, then 1.5% | 69% | 57% | 38% |
+| Account's daily limit | Rules | Passes Phase 1 | Funded by 31 Dec | If there is no edge |
+|:--|:--|--:|--:|--:|
+| 5% | **1.5%, two losses ends the day** | **66%** | **52%** | 37% |
+| 5% | 1%, two losses | 72% | 47% | 40% |
+| 3% | 1.5%, two losses | 42% | 27% | 21% |
+| 3% | **1.5%, one loss ends the day** | **65%** | **48%** | 40% |
 
-1.5% costs about six points of eventual survival and three points of the December goal against 1% — a much smaller gap than from −7.1%, where flat 1% was used. The hybrid row matches flat 1% while trading 1.5% as soon as the account is green.
+1.5% gives up some eventual survival against 1% but reaches funding sooner, which is what the December goal needs. **On a 3% daily limit, the two-loss rule is a trap** — keep 1.5% but stop after one loss.
 
-**The margin now:** the floor is $1,750 away. At $375 per trade, **the fifth straight loss breaches the account** — and since two losses end the day, that takes at least three losing days in a row.
+**The margin now:** the floor is $1,750 away. At $375 per trade, **the fifth straight loss breaches the account.**
+
+## Next evaluation — which FundingPips plan
+
+$25K, one purchase, planning-case edge, **your rules (1.5%, two losses ends the day)**, bought mid-October:
+
+| Plan | Price | Targets | Daily / Max | Funded | By 31 Dec | Median days | 6-mo median net | No-edge funded |
+|:--|--:|:--|:--|--:|--:|--:|--:|--:|
+| **Standard, 5% daily** | **$216** | 8% / 5% | 5% / 10% | **65%** | **59%** | **24** | **+$1,308** | 33% |
+| Flex | $188 | 10% / 8% | 4% / 12% | 65% | 50% | 34 | +$1,296 | 32% |
+| Standard, 3% daily | $177 | 8% / 5% | 3% / 10% | 33% | 32% | 18 | −$177 | 15% |
+| Pro | $149 | 6% / 6% | 3% / 6% | 31% | 30% | 14 | −$149 | 13% |
+
+**Buy Standard with the 5% daily limit.** It is the only plan where your rules cannot breach the daily limit and still trade at full pace. Flex matches it over six months and is $28 cheaper, but its higher targets (10% then 8%) take a median ten trading days longer — nine points of the December goal. The two 3%-daily plans breach on an ordinary two-loss day at 1.5%; Standard-3% only works with the one-loss rule (64% funded, 52% by 31 Dec, 6-month median +$544), which saves $39 and gives most of it back in pace. Pro's 6% max loss is four losses from breach at 1.5% — the worst option under every rule tested.
+
+Reproduce: `src/plans.py`.
 
 ## Before every trade
 

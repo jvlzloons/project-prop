@@ -44,7 +44,7 @@ def simulate(model, r_pop, tpd, *, risk, split, cycle, edge_fraction=0.5, horizo
     cushion = model.get("cushion", 0.0)
     cons = model.get("consistency")
     pdays = model.get("profit_days")
-    nets, funded_n, paid_n, alive_n = [], 0, 0, 0
+    nets, funded_n, paid_n, alive_n, funded_days, first_pay = [], 0, 0, 0, [], []
 
     for _ in range(sims):
         draw = make_sampler(rng, r_pop, edge_fraction)
@@ -91,6 +91,7 @@ def simulate(model, r_pop, tpd, *, risk, split, cycle, edge_fraction=0.5, horizo
         cash, paid = 0.0, 0
         if ok and day < horizon:
             funded_n += 1
+            funded_days.append(day)
             eq, hwm, banked, since, best, recent = 0.0, 0.0, 0.0, 0, 0.0, []
             while day < horizon:
                 day += 1
@@ -122,6 +123,8 @@ def simulate(model, r_pop, tpd, *, risk, split, cycle, edge_fraction=0.5, horizo
                         continue
                     take = banked - min(retain, banked)
                 cash += take * account * split
+                if paid == 0:
+                    first_pay.append(day)
                 paid += 1
                 eq -= take
                 banked, best = 0.0, 0.0
@@ -133,6 +136,8 @@ def simulate(model, r_pop, tpd, *, risk, split, cycle, edge_fraction=0.5, horizo
     nets.sort()
     return {"risk": risk, "split": split, "cycle": cycle,
             "p_funded": funded_n / sims, "p_paid": paid_n / sims,
+            "median_days_funded": statistics.median(funded_days) if funded_days else None,
+            "median_days_first_payout": statistics.median(first_pay) if first_pay else None,
             "mean": statistics.mean(nets), "median": nets[len(nets) // 2],
             "p_profit": sum(1 for x in nets if x > 0) / sims}
 

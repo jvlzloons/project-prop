@@ -92,6 +92,21 @@ Every $25K model, each at **its own best risk** (swept 0.5–2.5%), trading this
 
 Why: one 12% hurdle with 12% of symmetric room beats two hurdles whose failure risks multiply, and the 12% static floor carries into the funded account. No consistency rule; 85% bi-weekly. It also has the best odds of a payout by 31 Dec if bought mid-October (43% vs 38%). 2-Step Standard only leads if the full measured edge is real, through its 100% monthly split.
 
+**At 1% instead of 1.25%** (six months, planning edge):
+
+| | 1% | 1.25% |
+|:--|--:|--:|
+| Funded | 77% | 78% |
+| Any payout | 67% | 69% |
+| Trading days to funded *(median)* | 33 | 26 |
+| First payout, trading day *(median)* | 52 | 44 |
+| Median net | +$1,735 | +$2,577 |
+| Chance of profit | 67% | 68% |
+| Paid by 31 Dec *(bought mid-Oct)* | 37% | 43% |
+| 12 months: funded / paid / median | 82% / 76% / +$6,006 | 80% / 72% / +$6,992 |
+
+1% buys almost no extra safety — the 12% floor is already twelve losses away — and costs a week to funding and a fifth of every payout. What it does buy is a simpler day stop: two losses at 1% can't reach the 3% daily limit even with slippage (worst case −2.64%), so "two losses ends the day" works as written.
+
 **Take the 3% daily version, not 2%** — at 1.25% the 2% limit allows one loss a day and costs ~$780 of median value, more than any price difference could recover.
 
 **The day stop on a 3% daily limit at 1.25%:** stop once the day is down more than 1.3%. After one normal loss (−1.25%) a second trade is still safe; after two, you are done.

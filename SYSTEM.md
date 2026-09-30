@@ -142,6 +142,26 @@ Still in force, from the help page downloaded 30 Sep:
 
 Take at least 3% (+$660 over 2%). 4–5% adds $120–350 — pay for it only if it costs less than that.
 
+### $50K instead of $25K
+
+Every rule is a percentage of the account, so the odds are identical and every dollar figure doubles. At **$353** for $50K (3% daily; reset $282) versus $255 for $25K, the $50K costs $7.06 per $1K of account against $10.20. Same setup — 1.25% evaluation, 1.00% funded, withdraw above 1% (= $500 on $50K), planning edge:
+
+| Buy | Worst case | 6 mo: funded / median / profit | 12 mo: funded / median / profit |
+|:--|--:|:--|:--|
+| **$50K at $353** | **−$353** | **78% / +$5,496 / 70%** | **80% / +$12,871 / 74%** |
+| $50K + $282 reset if needed | −$635 | 86% / +$5,787 / 75% | 92% / +$14,408 / 83% |
+| $25K at $255 | −$255 | 78% / +$2,669 / 70% | 80% / +$6,357 / 74% |
+| $25K + $204 reset if needed | −$459 | 86% / +$2,813 / 75% | 92% / +$7,118 / 82% |
+
+**Buy the $50K.** It doubles the median for $98 more than a $25K, and beats a $25K-plus-reset on both median and worst case. Holding the $282 reset in reserve lifts the 12-month chance of profit from 74% to 83%, at a worst case of −$635. Across edge levels (12 months, single purchase): full edge 95% funded / 93% profit / +$36,255; half 80% / 74% / +$12,925; quarter 64% / 57% / +$2,446; none 46% / 39% / −$353.
+
+**Lots on $50K** (stop-out loss including $5/lot commission equals the risk; round down):
+
+| Stop | 8p | 10p | 12p | 15p | 20p | 25p |
+|:--|--:|--:|--:|--:|--:|--:|
+| Evaluation 1.25% = $625 | 7.35 | 5.95 | 5.00 | 4.03 | 3.04 | 2.45 |
+| Funded 1.00% = $500 | 5.88 | 4.76 | 4.00 | 3.22 | 2.43 | 1.96 |
+
 **Take the 3% daily version, not 2%** — at 1.25% the 2% limit allows one loss a day and costs ~$780 of median value, more than any price difference could recover.
 
 **The day stop on a 3% daily limit at 1.25%:** stop once the day is down more than 1.3%. After one normal loss (−1.25%) a second trade is still safe; after two, you are done.

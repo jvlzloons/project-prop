@@ -279,3 +279,77 @@ def simulate_flex1(r_pop, tpd, *, eval_risk, master_risk, cycle="bi-weekly",
             "mean_strikes": statistics.mean(strikes_all),
             "median": nets[len(nets) // 2], "mean": statistics.mean(nets),
             "p_profit": sum(1 for x in nets if x > 0) / sims}
+
+
+def simulate_flex1_campaign(r_pop, tpd, *, account, prices, eval_risk=0.0125, master_risk=0.01,
+                            edge_fraction=0.5, funded_edge_scale=0.440 / 0.482,
+                            horizon=125, sims=6000, seed=137):
+    """1-Step Flex under the new rules, with evaluation re-buys or resets.
+
+    `prices` lists what each attempt costs, e.g. [255, 204] = a purchase plus
+    one reset at 20% off. An attempt is only used if the previous evaluation
+    breached, and every attempt lives in the same world (the edge does not
+    change because you paid again). Withdraws everything above 1% bi-weekly.
+    """
+    m = FLEX1_NEW
+    rng = random.Random(seed)
+    nets, funded_any = [], 0
+    for _ in range(sims):
+        draw0 = make_sampler(rng, r_pop, edge_fraction)
+        day, spent, cash, funded = 0, 0.0, 0.0, False
+        for price in prices:
+            if day >= horizon:
+                break
+            spent += price
+            eq, passed = 0.0, False
+            while day < horizon:
+                day += 1
+                if rng.random() > P_TRADE_DAY:
+                    continue
+                start, bust = eq, False
+                for _ in range(tpd[rng.randrange(len(tpd))]):
+                    if eq - (start - m["daily"]) < WORST_LOSS_R * eval_risk:
+                        break
+                    eq += draw0() * eval_risk
+                    if eq <= -m["dd"] or eq <= start - m["daily"]:
+                        bust = True
+                        break
+                if bust:
+                    break
+                if eq >= m["target"]:
+                    passed = True
+                    break
+            if not passed:
+                continue
+            funded = True
+            draw = make_sampler(rng, r_pop, edge_fraction * funded_edge_scale, boot=draw0.boot)
+            eq, banked, since = 0.0, 0.0, 0
+            while day < horizon:
+                day += 1
+                since += 1
+                if rng.random() <= P_TRADE_DAY:
+                    start, dead = eq, False
+                    for _ in range(tpd[rng.randrange(len(tpd))]):
+                        if eq - (start - m["daily"]) < WORST_LOSS_R * master_risk:
+                            break
+                        d = draw() * master_risk
+                        eq += d
+                        banked += d
+                        if eq <= -m["dd"] or eq <= start - m["daily"]:
+                            dead = True
+                            break
+                    if dead:
+                        break
+                if since >= 10:
+                    since = 0
+                    if banked >= m["min_reward"]:
+                        cash += banked * account * 0.80
+                        eq -= banked
+                        banked = 0.0
+            break
+        funded_any += funded
+        nets.append(cash - spent)
+    nets.sort()
+    return {"p_funded": funded_any / sims, "median": nets[len(nets) // 2],
+            "mean": statistics.mean(nets), "p_profit": sum(1 for x in nets if x > 0) / sims,
+            "p10": nets[int(0.10 * sims)]}

@@ -68,20 +68,37 @@ The account came back from −7.1% to −3%. Both phases, planning-case edge, 66
 
 **The margin now:** the floor is $1,750 away. At $375 per trade, **the fifth straight loss breaches the account.**
 
-## Next evaluation — which FundingPips plan
+## Next evaluation — which FundingPips model
 
-$25K, one purchase, planning-case edge, **your rules (1.5%, two losses ends the day)**, bought mid-October:
+Every $25K model, each at **its own best risk** (swept 0.5–2.5%), trading this system's history at half the measured edge, over six months. The daily rule is derived from each model: skip any trade whose worst-case loss (1.35R — the largest historical loss was 1.32R) could breach the daily limit.
 
-| Plan | Price | Targets | Daily / Max | Funded | By 31 Dec | Median days | 6-mo median net | No-edge funded |
-|:--|--:|:--|:--|--:|--:|--:|--:|--:|
-| **Standard, 5% daily** | **$216** | 8% / 5% | 5% / 10% | **65%** | **59%** | **24** | **+$1,308** | 33% |
-| Flex | $188 | 10% / 8% | 4% / 12% | 65% | 50% | 34 | +$1,296 | 32% |
-| Standard, 3% daily | $177 | 8% / 5% | 3% / 10% | 33% | 32% | 18 | −$177 | 15% |
-| Pro | $149 | 6% / 6% | 3% / 6% | 31% | 30% | 14 | −$149 | 13% |
+| Model | Price | Best risk | Funded | Any payout | Median net | Chance of profit |
+|:--|--:|--:|--:|--:|--:|--:|
+| **1-Step Flex, 3% daily** | **$255** | **1.25%** | **78%** | **67%** | **+$2,445** | **67%** |
+| 2-Step Standard, 5% daily | $216 | 1.25% | 70% | 59% | +$2,411 | 59% |
+| 2-Step Standard, 3% daily | $177 | 1.25% | 69% | 58% | +$2,130 | 58% |
+| 2-Step Flex | $188 | 1.5% | 66% | 55% | +$1,563 | 55% |
+| 2-Step Pro | $149 | 1.25% | 52% | 40% | −$149 | 40% |
+| Zero | $188 | 1% *(cap)* | — | 18% | −$188 | 18% |
 
-**Buy Standard with the 5% daily limit.** It is the only plan where your rules cannot breach the daily limit and still trade at full pace. Flex matches it over six months and is $28 cheaper, but its higher targets (10% then 8%) take a median ten trading days longer — nine points of the December goal. The two 3%-daily plans breach on an ordinary two-loss day at 1.5%; Standard-3% only works with the one-loss rule (64% funded, 52% by 31 Dec, 6-month median +$544), which saves $39 and gives most of it back in pace. Pro's 6% max loss is four losses from breach at 1.5% — the worst option under every rule tested.
+**Buy 1-Step Flex with the 3% daily limit, and trade it at 1.25%.** It wins on chance of funding and chance of profit at *every* edge level:
 
-Reproduce: `src/plans.py`.
+| Edge | 1-Step Flex: funded / profit | 2-Step Standard: funded / profit |
+|:--|--:|--:|
+| Full measured | 95% / 91% | 90% / 85% |
+| Half *(planning)* | 78% / 67% | 69% / 58% |
+| Quarter | 64% / 50% | 51% / 39% |
+| None | 46% / 33% | 34% / 23% |
+
+Why: one 12% hurdle with 12% of symmetric room beats two hurdles whose failure risks multiply, and the 12% static floor carries into the funded account. No consistency rule; 85% bi-weekly. It also has the best odds of a payout by 31 Dec if bought mid-October (43% vs 38%). 2-Step Standard only leads if the full measured edge is real, through its 100% monthly split.
+
+**Take the 3% daily version, not 2%** — at 1.25% the 2% limit allows one loss a day and costs ~$780 of median value, more than any price difference could recover.
+
+**The day stop on a 3% daily limit at 1.25%:** stop once the day is down more than 1.3%. After one normal loss (−1.25%) a second trade is still safe; after two, you are done.
+
+**Zero is incompatible with this system**, and no risk level fixes it. Its 15% consistency score means the best day can't exceed 15% of total profit: your best day was 4.75R, so the first payout needs ~32R of profit (+32% at its 1% cap) — and the ratio is the same at any size. Its 7-profitable-days-per-30 rule passed in only 40% of your historical months; if missing it closes the account, as some summaries state, 2% of runs ever get paid.
+
+Rule sources: FundingPips plan cards (headline numbers) and published rule summaries (Zero's trailing lock, consistency score, cushion and profitable days; payout splits). Rules change often — check the current terms before buying. Reproduce: `src/allplans.py`.
 
 ## Before every trade
 

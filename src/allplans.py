@@ -156,3 +156,115 @@ def best_setting(model, r_pop, tpd, risks, **kw):
                 continue
             rows.append(simulate(model, r_pop, tpd, risk=r, split=split, cycle=cycle, **kw))
     return max(rows, key=lambda x: (x["median"], x["mean"])), rows
+
+
+# --------------------------------------------------------------- 1-Step Flex
+# Rules from the FundingPips 1-Step Flex help page as downloaded 30 Sep 2026.
+# Supersedes the search-derived version above: no profit-concentration policy,
+# 80% bi-weekly (not 85%), and a Striking System on the Master Account.
+
+FLEX1 = dict(price=255, target=0.12, daily=0.03, dd=0.12,
+             strike_loss=0.01,                 # one trade idea losing >=1% = strike
+             cycles={"bi-weekly": (0.80, 10), "monthly": (1.00, 20)},
+             monthly_consistency=0.35, monthly_days=(7, 0.005), min_reward=0.01,
+             reset_price=204)                  # 20% off, within 7 days of a breach
+
+
+def simulate_flex1(r_pop, tpd, *, eval_risk, master_risk, cycle="bi-weekly",
+                   payout_threshold=0.03, retain=0.02, edge_fraction=0.5,
+                   funded_edge_scale=0.440 / 0.482, horizon=125, account=25_000,
+                   sims=4000, seed=131):
+    """One 1-Step Flex purchase, with separate risk in evaluation and Master.
+
+    Master rules modelled: the Striking System (2nd strike halves the split,
+    3rd sets it to 20%, 4th breaches), the 20:45 UTC auto-close (funded edge
+    trimmed by funded_edge_scale), and the reward cycle's eligibility rules.
+    """
+    m = FLEX1
+    rng = random.Random(seed)
+    base_split, cyc = m["cycles"][cycle]
+    nets, funded, paid_any, breached_m, strikes_all, fdays = [], 0, 0, 0, [], []
+
+    for _ in range(sims):
+        draw = make_sampler(rng, r_pop, edge_fraction)
+        day, eq = 0, 0.0
+
+        def trade_day(risk, on_trade=None):
+            nonlocal eq
+            if rng.random() > P_TRADE_DAY:
+                return 0.0, False
+            start = eq
+            for _ in range(tpd[rng.randrange(len(tpd))]):
+                if eq - (start - m["daily"]) < WORST_LOSS_R * risk:
+                    break
+                r = draw()
+                eq += r * risk
+                if eq <= -m["dd"] or eq <= start - m["daily"]:
+                    return eq - start, True
+                if on_trade and on_trade(r * risk):
+                    return eq - start, True
+            return eq - start, False
+
+        # evaluation
+        passed = False
+        while day < horizon:
+            day += 1
+            _, bust = trade_day(eval_risk)
+            if bust:
+                break
+            if eq >= m["target"]:
+                passed = True
+                break
+
+        cash, strikes = 0.0, [0]
+        if passed and day < horizon:
+            funded += 1
+            fdays.append(day)
+            draw = make_sampler(rng, r_pop, edge_fraction * funded_edge_scale, boot=draw.boot)
+            eq, banked, since, best, pdays = 0.0, 0.0, 0, 0.0, 0
+
+            def strike(pnl):
+                if -pnl >= m["strike_loss"] - 1e-12:
+                    strikes[0] += 1
+                return strikes[0] >= 4
+
+            while day < horizon:
+                day += 1
+                since += 1
+                pnl, bust = trade_day(master_risk, strike)
+                banked += pnl
+                best = max(best, pnl)
+                pdays += pnl >= m["monthly_days"][1]
+                if bust:
+                    breached_m += 1
+                    break
+                if since < cyc:
+                    continue
+                since = 0
+                if banked < max(payout_threshold, m["min_reward"]):
+                    continue
+                if cycle == "monthly":
+                    if best > m["monthly_consistency"] * banked or pdays < m["monthly_days"][0]:
+                        continue
+                take = banked - min(retain, banked)
+                if take < m["min_reward"]:
+                    continue
+                split = base_split
+                if strikes[0] == 2:
+                    split = base_split / 2
+                elif strikes[0] >= 3:
+                    split = 0.20
+                cash += take * account * split
+                eq -= take
+                banked, best, pdays = 0.0, 0.0, 0
+        paid_any += cash > 0
+        strikes_all.append(strikes[0])
+        nets.append(cash - m["price"])
+
+    nets.sort()
+    return {"p_funded": funded / sims, "p_paid": paid_any / sims,
+            "p_master_breach": breached_m / sims,
+            "median_days_funded": statistics.median(fdays) if fdays else None,
+            "mean_strikes": statistics.mean(strikes_all),
+            "median": nets[len(nets) // 2], "mean": statistics.mean(nets),
+            "p_profit": sum(1 for x in nets if x > 0) / sims}

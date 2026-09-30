@@ -92,30 +92,29 @@ Every $25K model, each at **its own best risk** (swept 0.5–2.5%), trading this
 
 Why: one 12% hurdle with 12% of symmetric room beats two hurdles whose failure risks multiply, and the 12% static floor carries into the funded account. No consistency rule; 85% bi-weekly. It also has the best odds of a payout by 31 Dec if bought mid-October (43% vs 38%). 2-Step Standard only leads if the full measured edge is real, through its 100% monthly split.
 
-**At 1% instead of 1.25%** — six months, planning edge, with the funded account flat by 20:45 UTC (see below):
+> ⚠️ The comparison table above predates the official 1-Step Flex page (downloaded 30 Sep). Its 1-Step row assumed an 85% split and no Striking System. The corrected 1-Step figures are below; the 2-Step rows should be re-checked against the 2-Step Master rules before relying on the ranking.
 
-| | 1% | 1.25% |
-|:--|--:|--:|
-| Funded | 76% | 77% |
-| Any payout | 65% | 66% |
-| Trading days to funded *(median)* | 32 | 26 |
-| Median net | +$1,479 | +$2,187 |
-| Chance of profit | 65% | 66% |
-| Paid by 31 Dec *(bought mid-Oct)* | 36% | 43% |
-| 12 months: funded / paid / median | 82% / 73% / +$5,139 | 80% / 70% / +$5,710 |
-
-1% buys almost no extra safety — the 12% floor is already twelve losses away — and costs a week to funding and a fifth of every payout. What it does buy is a simpler day stop (two 1% losses can't reach the 3% daily limit even at the largest historical loss, −2.64%) and more margin under the Profit Concentration line.
-
-### 1-Step Flex rules that change how you trade
-
-From FundingPips' 1-Step Flex help page and related articles:
+### 1-Step Flex — official rules (help page, downloaded 30 Sep 2026)
 
 | Rule | What it means here |
 |:--|:--|
-| **Profit Concentration:** one trade idea making more than 60% of the target (7.2% of the account) in the evaluation → the funded account needs **4 profitable days (≥0.5%) before every payout, for its lifetime** | Your largest win was 5.14R: 5.1% at 1%, 6.4% at 1.25%, **7.7% at 1.5% — triggers**. Keep risk ≤ 1.25%, and never let one idea run past **+7%** of the account (at 1.25%, target ≤ 5.6R). Stacked entries count as one idea. |
-| **Funded account force-closes** every position at 20:45–21:00 UTC (21:45–22:00 UTC from 1 Nov); no overnight or weekend holding unless bought as an add-on | Only 3 of 76 historical trades were open past 20:45 UTC, but they made 9% of profit. Closing them flat trims the funded edge from +0.48R to about +0.44R — already in the table above. Not worth the add-on. |
-| **Funded account news rule:** a trade opened <5 h before a high-impact release that closes inside the news window has its **whole profit deducted** (losses still count) | Be flat before high-impact USD, EUR and GBP releases on the funded account. The evaluation has no news restriction. |
-| Daily loss 3% (or 2%) applies in **both** phases; 12% static max; no minimum days; no time limit; minimum payout 1% | Already modelled. |
+| **Striking System (Master):** a trade idea whose closed + floating loss reaches **1% of the account** is a strike. 2nd strike halves the split (80% → 40%), 3rd sets it to 20%, **4th closes the account**. A trade idea = one trade, or several on the same instrument and direction, or **2+ trades opened within 10 minutes of closing a loser**. Strikes never reset. | **Funded risk must stay below 1% per idea — trade 0.70%.** Your worst historical loss (1.32R) is then 0.92%. At 0.75% it is 0.99%, no margin; at 1% every full loss is a strike. **Pause 10 minutes after any funded loss.** |
+| Split **80% bi-weekly**; minimum reward 1%. Monthly 100% needs a 35% consistency score and 7 days of ≥0.5% profit per cycle. | Take bi-weekly, and **withdraw everything above the 1% minimum** each cycle — at 0.70% the 12% floor is ~17 losses away, so a buffer only costs money. Monthly fails its own eligibility for this style (median −$255). |
+| Master **force-closes** all positions 20:45–21:00 UTC (21:45–22:00 from 1 Nov) unless the Swing add-on is bought | 3 of 76 historical trades were open past 20:45 UTC; closing them flat trims the funded edge from +0.48R to ~+0.44R. Already in the numbers. |
+| **News, Master:** profits from trades **opened or closed** within 5 min of high-impact news (10 min around speeches) on an affected currency may be deducted, unless opened 5+ hours earlier. **Deliberately trading news is prohibited in both phases.** | Be flat around high-impact USD, EUR and GBP events on the funded account. In the evaluation you may hold through news, not trade it. |
+| Daily loss 2% or 3% of the higher of opening balance/equity, resets 00:00 UTC+3; 12% static max loss; 30-day inactivity breach; no time limit; 20-lot cap per trade | Already modelled. |
+| **Reset** a breached account within 7 days: evaluation 20% off (**$204**), Master 8% off but restarts at Phase 1 | A second evaluation attempt costs $204, not $255. |
+| No profit concentration policy | Removed from this rulebook — it came from cached search results. |
+
+**The setup:** evaluation at **1.25%**, funded account at **0.70%**, bi-weekly, withdraw above 1%. Six months, planning edge:
+
+| Setup | Funded | Days to funded | Any payout | Funded account closed | Median net | Chance of profit |
+|:--|--:|--:|--:|--:|--:|--:|
+| **1.25% eval / 0.70% funded** | **78%** | **26** | **71%** | **5%** | **+$1,991** | **71%** |
+| 1% eval / 0.70% funded | 77% | 33 | 69% | 4% | +$1,712 | 68% |
+| 1% eval / 1% funded | 77% | 34 | 42% | **75%** | −$255 | 35% |
+
+Over 12 months the two 0.70%-funded setups are equal (median ~+$5,250; 75–77% profit). By 31 Dec, if bought mid-October: 45% paid at 1.25% evaluation risk, 40% at 1%. Across edge levels (1.25% / 0.70%): full edge 94% funded / 92% profit; half 79% / 71%; quarter 61% / 51%; none 46% / 36%.
 
 **Take the 3% daily version, not 2%** — at 1.25% the 2% limit allows one loss a day and costs ~$780 of median value, more than any price difference could recover.
 
@@ -135,9 +134,8 @@ This is a sequence — each step has to pass before the next.
 4. Is today's realised loss better than −2R?
 5. Is the stop at least 8 pips?
 6. Lots for $375 at this stop, from the table, rounded down.
-7. *1-Step Flex:* will this idea stay under +7% of the account at its target?
-8. *1-Step Flex funded account:* can it close before 20:45 UTC (21:45 from 1 Nov), and is there no high-impact USD/EUR/GBP release before then?
-9. Log it — pair, time, stop, lots — **before** clicking.
+7. *1-Step Flex funded account:* is risk 0.70%, has it been 10+ minutes since the last losing close, can it close before 20:45 UTC (21:45 from 1 Nov), and is there no high-impact USD/EUR/GBP event before then?
+8. Log it — pair, time, stop, lots — **before** clicking.
 
 Any "no" → no trade.
 

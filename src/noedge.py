@@ -125,3 +125,58 @@ def best_risk(ch, risks, **kw):
     rows = [simulate(ch, risk=r, **kw) for r in risks
             if r <= ch.get("risk_cap", 1.0) and SLIPPED_LOSS * r < ch["daily"]]
     return max(rows, key=lambda x: (x["mean"], x["p_profit"])), rows
+
+
+RISKS = (0.005, 0.0075, 0.01, 0.0125, 0.015, 0.02, 0.025)
+EDGES = (("Negative (-0.25R)", -0.15), ("None (-0.10R)", 0.0),
+         ("Break-even (0R)", 0.10), ("Small edge (+0.15R)", 0.25))
+GRID = (0.005, 0.01, 0.015, 0.025)
+
+
+def analytical(ch):
+    """Zero edge, no costs: (P(pass), funded worth, EV, EV per $1 of fee)."""
+    p = 1.0
+    for tgt in ch["targets"]:
+        p *= ch["dd"] / (ch["dd"] + tgt)
+    worth = ch["split"] * ch["dd"] * ch["size"]
+    ev = p * worth - ch["price"]
+    return p, worth, ev, ev / ch["price"]
+
+
+def main():
+    print("Zero edge, no costs (closed form)")
+    for name, ch in CHALLENGES.items():
+        if ch.get("trailing"):
+            continue
+        p, worth, ev, per = analytical(ch)
+        print(f"  {name:20s} fee ${ch['price']:>3}  pass {p:4.0%}  worth ${worth:>5,.0f}  EV {ev:+7,.0f}  per $1 {per:5.2f}")
+
+    print("\nNo edge, 0.10R costs, 12 months, best risk")
+    for name, ch in CHALLENGES.items():
+        b, _ = best_risk(ch, RISKS)
+        print(f"  {name:20s} risk {b['risk']:.2%}  pass {b['p_pass']:4.0%}  median {b['median']:+5.0f}"
+              f"  mean {b['mean']:+6.0f}  profit {b['p_profit']:4.0%}")
+
+    print("\nRisk x true edge, 1-Step Flex $50K (pass / profit / mean)")
+    means = {}
+    for label, edge in EDGES:
+        cells = []
+        for r in GRID:
+            x = simulate(CHALLENGES["1-Step Flex $50K"], risk=r, edge=edge)
+            means[label, r] = x["mean"]
+            cells.append(f"{x['p_pass']:3.0%} / {x['p_profit']:3.0%} / {x['mean']:+6,.0f}")
+        print(f"  {label:20s} " + "   ".join(cells))
+    for r in GRID:
+        regret = max(max(means[l, q] for q in GRID) - means[l, r] for l, _ in EDGES)
+        print(f"  worst-case regret at {r:.1%}: ${regret:,.0f}")
+
+    print("\n1-Step Flex $10K at 1.5% risk, by fee (pass / median / mean / profit)")
+    for price in (99, 129, 159):
+        ch = dict(CHALLENGES["1-Step Flex $25K"], size=10_000, price=price)
+        for label, edge in EDGES[1:3]:
+            x = simulate(ch, risk=0.015, edge=edge)
+            print(f"  ${price}  {label:18s} {x['p_pass']:3.0%} / {x['median']:+4.0f} / {x['mean']:+4.0f} / {x['p_profit']:3.0%}")
+
+
+if __name__ == "__main__":
+    main()

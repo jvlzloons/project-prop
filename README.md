@@ -12,7 +12,7 @@
 
 `Apr 1 – Jul 16 2025` · `The5ers #25185547 + #25260145` · every figure reproducible via `python3 src/report.py`
 
-**📄 [Read the visual campaign brief →](https://claude.ai/code/artifact/df5b5c00-30f6-440c-81af-22330ff3dc7d)**  ·  **🧭 [The System — rules, ladder, lot sizes →](SYSTEM.md)**
+**📄 [Read the visual campaign brief →](https://claude.ai/code/artifact/df5b5c00-30f6-440c-81af-22330ff3dc7d)**  ·  **🧭 [The System — rules, ladder, lot sizes →](SYSTEM.md)**  ·  **🎲 [Which challenge with no proven edge →](NO_EDGE.md)**
 
 </div>
 
@@ -597,6 +597,8 @@ Edit `PRICES`, `BUDGET`, `RULES` and `DEADLINE` at the top of `src/plan.py` to r
 | `src/allplans.py` | Every FundingPips model (incl. 1-Step and Zero) at its own best risk, with trailing drawdown, consistency and profitable-day rules |
 | `data/fundingpips_25k_phase1.csv` | FundingPips $25K Phase 1 trades, 10–29 Sep 2026 |
 | `SYSTEM.md` | **The trading rulebook** |
+| `NO_EDGE.md` | Which challenge and what risk when no edge is proven — no trade data used |
+| `src/noedge.py` | Generic no-edge trader: challenge comparison, costs, risk under edge uncertainty |
 | `campaign-brief.html` | Standalone visual brief — charts + full write-up ([published](https://claude.ai/code/artifact/df5b5c00-30f6-440c-81af-22330ff3dc7d)) |
 | `src/analyze.py` | Edge, segmentation, regime detection, dedup |
 | `src/report.py` | Builds `results.json` |

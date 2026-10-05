@@ -42,13 +42,20 @@ def _n_trades(rng):
     return 0
 
 
-def simulate(ch, *, risk, edge=0.0, cost=0.10, rr=2.0, horizon=250, sims=6000, seed=211):
-    """One purchase of challenge `ch`; payouts every 10 trading days above 1%."""
+def simulate(ch, *, risk, edge=0.0, cost=0.10, rr=2.0, horizon=250, sims=6000, seed=211,
+             funded=True, deadline=None):
+    """One purchase of challenge `ch`; payouts every 10 trading days above 1%.
+
+    funded=False stops at the end of the evaluation. With a `deadline` (a
+    trading day), also reports passing, being paid and covering the fee by it.
+    """
     rng = random.Random(seed)
     risk = min(risk, ch.get("risk_cap", risk))
     wr = (1.0 + edge) / (1.0 + rr)              # pre-cost expectancy = edge (in R)
     trailing = ch.get("trailing", False)
-    nets, passed_n = [], 0
+    deadline = horizon if deadline is None else deadline
+    nets, passed_n, pass_days = [], 0, []
+    pass_by = paid_by = profit_by = 0
     for _ in range(sims):
         day, eq, hwm = 0, 0.0, 0.0
 
@@ -84,11 +91,13 @@ def simulate(ch, *, risk, edge=0.0, cost=0.10, rr=2.0, horizon=250, sims=6000, s
             if res != "pass":
                 ok = False
                 break
-        cash = 0.0
+        cash = cash_by = 0.0
         if ok and day < horizon:
             passed_n += 1
+            pass_days.append(day)
+            pass_by += day <= deadline
             eq, hwm, banked, since, best, recent = 0.0, 0.0, 0.0, 0, 0.0, []
-            while day < horizon:
+            while funded and day < horizon:
                 day += 1
                 since += 1
                 pnl, bust = trade_day()
@@ -112,13 +121,21 @@ def simulate(ch, *, risk, edge=0.0, cost=0.10, rr=2.0, horizon=250, sims=6000, s
                     if banked < 0.01:
                         continue
                     take = banked
-                cash += take * ch["size"] * ch["split"]
+                paid = take * ch["size"] * ch["split"]
+                cash += paid
+                if day <= deadline:
+                    cash_by += paid
                 eq -= take
                 banked, best = 0.0, 0.0
         nets.append(cash - ch["price"])
+        paid_by += cash_by > 0
+        profit_by += cash_by > ch["price"]
     nets.sort()
     return {"risk": risk, "p_pass": passed_n / sims, "median": nets[len(nets) // 2],
-            "mean": statistics.mean(nets), "p_profit": sum(1 for x in nets if x > 0) / sims}
+            "mean": statistics.mean(nets), "p_profit": sum(1 for x in nets if x > 0) / sims,
+            "p_paid": sum(1 for x in nets if x > -ch["price"]) / sims,
+            "p_pass_by": pass_by / sims, "p_paid_by": paid_by / sims, "p_profit_by": profit_by / sims,
+            "median_pass_day": statistics.median(pass_days) if pass_days else None}
 
 
 def best_risk(ch, risks, **kw):
@@ -176,6 +193,69 @@ def main():
         for label, edge in EDGES[1:3]:
             x = simulate(ch, risk=0.015, edge=edge)
             print(f"  ${price}  {label:18s} {x['p_pass']:3.0%} / {x['median']:+4.0f} / {x['mean']:+4.0f} / {x['p_profit']:3.0%}")
+
+    after_breach()
+
+
+# The breached account: 2-Step Standard $25K, Phase 1 (8% target, 10% max loss, 5% daily).
+FIRST_ACCOUNT = dict(size=25_000, price=0, targets=(0.08,), daily=0.05, dd=0.10, split=0.80)
+PRIOR = {label: 1 / len(EDGES) for label, _ in EDGES}     # no data: every case equally likely
+DEC31 = 62                                                 # trading days, 6 Oct - 31 Dec 2026
+
+
+def update_on_breach(belief, ch, risk=0.015):
+    """P(breach | case) for an evaluation of `ch` (no time limit), and the posterior."""
+    like = {lab: 1 - simulate(ch, risk=risk, edge=e, horizon=2000, funded=False)["p_pass"]
+            for lab, e in EDGES}
+    z = sum(belief[k] * like[k] for k in belief)
+    return like, {k: belief[k] * like[k] / z for k in belief}
+
+
+def blended(ch, belief, risk=0.015, deadline=DEC31):
+    """Per-case results and their belief-weighted average."""
+    rows = {lab: simulate(ch, risk=risk, edge=e, deadline=deadline) for lab, e in EDGES}
+    keys = ("p_pass", "p_pass_by", "p_paid_by", "p_paid", "p_profit", "mean")
+    return rows, {k: sum(belief[lab] * rows[lab][k] for lab in rows) for k in keys}
+
+
+def _line(x):
+    return (f"pass {x['p_pass']:4.0%}  by 31 Dec {x['p_pass_by']:4.0%}  paid by 31 Dec {x['p_paid_by']:4.0%}"
+            f"  profit 12 mo {x['p_profit']:4.0%}  mean {x['mean']:+6,.0f}")
+
+
+def after_breach():
+    like, post = update_on_breach(PRIOR, FIRST_ACCOUNT)
+    print("\nAfter one breach (2-Step Standard $25K, Phase 1, 1.5% risk): P(breach | case), belief before -> after")
+    for lab in PRIOR:
+        print(f"  {lab:20s} {like[lab]:4.0%}   {PRIOR[lab]:4.0%} -> {post[lab]:4.0%}")
+
+    flex = CHALLENGES["1-Step Flex $25K"]
+    rows, before = blended(flex, PRIOR)
+    _, after = blended(flex, post)
+    print("\nNext 1-Step Flex $25K at 1.5% from 6 Oct, by case (median trading days to pass)")
+    for lab, x in rows.items():
+        print(f"  {lab:20s} {_line(x)}  days {x['median_pass_day']:.0f}")
+    print(f"  {'before the breach':20s} {_line(before)}")
+    print(f"  {'after the breach':20s} {_line(after)}")
+
+    print("\nOther $25K tickets, after the breach, 1.5%")
+    for name, ch in (("2-Step Std 3% $25K", CHALLENGES["2-Step Std 3% $25K"]),
+                     ("2-Step Flex $25K", CHALLENGES["2-Step Flex $25K"]),
+                     ("2-Step Std 5% $25K", CHALLENGES["2-Step Std 5% $25K"]),
+                     ("  reset at 20% off", dict(CHALLENGES["2-Step Std 5% $25K"], price=173)),
+                     ("2-Step Pro $25K", CHALLENGES["2-Step Pro $25K"])):
+        print(f"  {name:20s} {_line(blended(ch, post)[1])}")
+
+    print("\nRisk on the next 1-Step Flex $25K, after the breach")
+    for r in (0.01, 0.015, 0.025):
+        print(f"  {r:.1%}  {_line(blended(flex, post, risk=r)[1])}")
+
+    like2, post2 = update_on_breach(post, flex)
+    _, third = blended(flex, post2)
+    print("\nIf the 1-Step Flex breaches too: P(breach | case), belief -> ")
+    for lab in post:
+        print(f"  {lab:20s} {like2[lab]:4.0%}   {post[lab]:4.0%} -> {post2[lab]:4.0%}")
+    print(f"  a third ticket then: {_line(third)}")
 
 
 if __name__ == "__main__":

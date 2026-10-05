@@ -598,7 +598,7 @@ Edit `PRICES`, `BUDGET`, `RULES` and `DEADLINE` at the top of `src/plan.py` to r
 | `data/fundingpips_25k_phase1.csv` | FundingPips $25K Phase 1 trades, 10–29 Sep 2026 |
 | `SYSTEM.md` | **The trading rulebook** |
 | `NO_EDGE.md` | Which challenge and what risk when no edge is proven — no trade data used |
-| `src/noedge.py` | Generic no-edge trader: challenge comparison, costs, risk under edge uncertainty |
+| `src/noedge.py` | Generic no-edge trader: challenge comparison, costs, risk under edge uncertainty, updating on a breach |
 | `campaign-brief.html` | Standalone visual brief — charts + full write-up ([published](https://claude.ai/code/artifact/df5b5c00-30f6-440c-81af-22330ff3dc7d)) |
 | `src/analyze.py` | Edge, segmentation, regime detection, dedup |
 | `src/report.py` | Builds `results.json` |

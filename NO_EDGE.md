@@ -71,4 +71,51 @@ It is still the right ticket at this budget — 2-Step Pro at $149 pays one buye
 4. **Keep costs under ~0.1R**: stops of 10+ pips on EUR/USD and GBP/USD. For a trader with no edge, costs decide more than the challenge does.
 5. **Avoid Zero and 2-Step Pro.**
 
-Reproduce every table: `python3 -m src.noedge` (about 30 seconds).
+## After a breach: the next $25K
+
+*5 Oct 2026. The only data is one breached 2-Step Standard $25K (Phase 1: 8% target, 10% max loss, 5% daily), assumed traded at 1.5% inside the rules. Next ticket bought 6 Oct; 62 trading days to 31 Dec.*
+
+**What one breach says.** With no data, each row of the risk table is equally likely. A breach is likelier the weaker the edge, so it shifts belief down the table — but only somewhat: even a small edge breaches a Phase 1 one time in four.
+
+| True edge (after costs) | P(breach in Phase 1) | Belief before | Belief after |
+|:--|--:|--:|--:|
+| Negative (−0.25R) | 83% | 25% | 38% |
+| None (−0.10R) | 63% | 25% | 29% |
+| Break-even (0R) | 46% | 25% | 21% |
+| Small edge (+0.15R) | 25% | 25% | 11% |
+
+**Chances on a 1-Step Flex $25K ($255) at 1.5%:**
+
+| | Pass | Pass by 31 Dec | Paid by 31 Dec | Profit in 12 months | Mean |
+|:--|--:|--:|--:|--:|--:|
+| Before the breach | 40% | 31% | 17% | 29% | +$1,200 |
+| **After the breach** | **31%** | **23%** | **12%** | **20%** | **+$603** |
+
+The median is still losing the fee. When a pass comes, it takes a median of about 35 trading days (seven weeks): around late November, leaving one or two payout windows before 31 December.
+
+**Other $25K tickets**, after the breach, 1.5%:
+
+| Ticket | Fee | Pass | Paid by 31 Dec | Profit in 12 months | Mean |
+|:--|--:|--:|--:|--:|--:|
+| **1-Step Flex** | $255 | **31%** | **12%** | **20%** | **+$603** |
+| 2-Step Standard 3% | $177 | 21% | 8% | 14% | +$368 |
+| 2-Step Flex | $188 | 18% | 6% | 13% | +$455 |
+| 2-Step Standard 5% | $216 | 21% | 10% | 13% | +$372 |
+| 2-Step Standard 5%, reset at 20% off | $173 | 21% | 10% | 13% | +$415 |
+| 2-Step Pro | $149 | 15% | 7% | 8% | +$85 |
+
+**Risk.** The breach tilts belief toward no edge, where bigger risk helps — but only with speed:
+
+| Risk | Pass | Paid by 31 Dec | Profit in 12 months | Mean |
+|:--|--:|--:|--:|--:|
+| 1.0% | 27% | 7% | 20% | +$492 |
+| **1.5%** | **31%** | **12%** | **20%** | **+$603** |
+| 2.5% | 34% | 18% | 18% | +$659 |
+
+2.5% gets more people paid before 31 December (18% vs 12%) but fewer into profit within the year (18% vs 20%), and the fifth straight loss ends the account (the eighth at 1.5%). 1.5% stays the robust choice.
+
+**If this one breaches too**, belief moves to 50% / 30% / 16% / 4%: a small edge becomes a one-in-25 possibility, and a third ticket's chance of profit falls to 14%. That is the point to stop buying and prove something on a demo.
+
+These odds assume the breach happened at 1.5% inside the rules. A breach from oversized or off-plan trades says little about the edge.
+
+Reproduce every table: `python3 -m src.noedge` (about a minute).

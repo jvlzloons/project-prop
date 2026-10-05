@@ -118,4 +118,21 @@ The median is still losing the fee. When a pass comes, it takes a median of abou
 
 These odds assume the breach happened at 1.5% inside the rules. A breach from oversized or off-plan trades says little about the edge.
 
+### Bought 5 Oct: 2-Step Standard $10K
+
+Phase 1 8%, Phase 2 5%, 10% max loss, new-purchase rules. Payouts only: the fee barely matters, because the smallest payout (1% × 80% = $80) covers it — for fees of $60–$100 the chance of profit is within a point of the chance of being paid. After the first breach, at 1.5%:
+
+| Daily limit | Phase 1 | Both phases | Funded by 31 Dec | Paid by 31 Dec | Paid within 12 months | Average payouts |
+|:--|--:|--:|--:|--:|--:|--:|
+| 3% | 38% | 21% | 17% | 8% | 14% | $218 |
+| 5% | 38% | 21% | 18% | 10% | 13% | $235 |
+
+When both phases pass, it takes a median of about 35 trading days on the 3% version and 30 on the 5% — late or mid November.
+
+Risk hardly moves the pass rate here (20–21% from 1% to 2.5%): 1% pays slightly more often within the year (15%), 2.5% sooner (11% by 31 Dec). 1.5% sits between.
+
+**Phase 1 is the test.** Belief that you are at least break-even is 33% now. A Phase 1 pass raises it to 53%; a Phase 1 breach drops it to 21%, with a small edge at 5% — the stop point.
+
+Lots at 1.5% ($150; stop-out loss including $5/lot commission, rounded down): 8p 1.76 · 10p 1.42 · 12p 1.20 · 15p 0.96 · 20p 0.73 · 25p 0.58. On the 3% version one loss ends the day; on the 5%, two.
+
 Reproduce every table: `python3 -m src.noedge` (about a minute).

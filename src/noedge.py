@@ -203,12 +203,21 @@ PRIOR = {label: 1 / len(EDGES) for label, _ in EDGES}     # no data: every case 
 DEC31 = 62                                                 # trading days, 6 Oct - 31 Dec 2026
 
 
-def update_on_breach(belief, ch, risk=0.015):
-    """P(breach | case) for an evaluation of `ch` (no time limit), and the posterior."""
-    like = {lab: 1 - simulate(ch, risk=risk, edge=e, horizon=2000, funded=False)["p_pass"]
+def p_breach(ch, risk=0.015):
+    """P(an evaluation of `ch` ends in a breach | case), no time limit."""
+    return {lab: 1 - simulate(ch, risk=risk, edge=e, horizon=2000, funded=False)["p_pass"]
             for lab, e in EDGES}
+
+
+def bayes(belief, like):
     z = sum(belief[k] * like[k] for k in belief)
-    return like, {k: belief[k] * like[k] / z for k in belief}
+    return {k: belief[k] * like[k] / z for k in belief}
+
+
+def update_on_breach(belief, ch, risk=0.015):
+    """P(breach | case) for an evaluation of `ch`, and the posterior after a breach."""
+    like = p_breach(ch, risk)
+    return like, bayes(belief, like)
 
 
 def blended(ch, belief, risk=0.015, deadline=DEC31):
@@ -256,6 +265,27 @@ def after_breach():
     for lab in post:
         print(f"  {lab:20s} {like2[lab]:4.0%}   {post[lab]:4.0%} -> {post2[lab]:4.0%}")
     print(f"  a third ticket then: {_line(third)}")
+    bought_10k(post)
+
+
+def bought_10k(post):
+    """The account bought 5 Oct: 2-Step Standard $10K, 8% then 5%, 10% max loss. Fee left out."""
+    print("\n2-Step Standard $10K bought 5 Oct, after the first breach (payouts only, no fee)")
+    for daily in (0.03, 0.05):
+        ch = dict(size=10_000, price=0, targets=(0.08, 0.05), daily=daily, dd=0.10, split=0.80)
+        p1 = dict(ch, targets=ch["targets"][:1])
+        for risk in (0.01, 0.015, 0.025):
+            ph1 = sum(post[lab] * simulate(p1, risk=risk, edge=e, funded=False)["p_pass"] for lab, e in EDGES)
+            rows, x = blended(ch, post, risk=risk)
+            days = "/".join(f"{r['median_pass_day']:.0f}" for r in rows.values())
+            print(f"  {daily:.0%} daily, {risk:.1%}: Phase 1 {ph1:4.0%}  both {x['p_pass']:4.0%}  by 31 Dec {x['p_pass_by']:4.0%}"
+                  f"  paid by 31 Dec {x['p_paid_by']:4.0%}  paid in 12 mo {x['p_paid']:4.0%}"
+                  f"  average payouts ${x['mean']:,.0f}  days to fund {days}")
+        like = p_breach(p1)
+        bust, ok = bayes(post, like), bayes(post, {k: 1 - v for k, v in like.items()})
+        print(f"  {daily:.0%} daily, belief now / after a Phase 1 breach / after a Phase 1 pass:")
+        for lab in post:
+            print(f"    {lab:20s} {post[lab]:4.0%}  {bust[lab]:4.0%}  {ok[lab]:4.0%}")
 
 
 if __name__ == "__main__":

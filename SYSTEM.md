@@ -185,6 +185,30 @@ This is a sequence — each step has to pass before the next.
 
 Any "no" → no trade.
 
+## After the $25K breach (5 Oct 2026)
+
+The 2-Step $25K breached after recovering to −3%. What that means depends on how it happened.
+
+**If it happened inside the rules** (EU/GU, 1.5%, two losses ends the day), it is evidence. From −3% a breach is a 14% outcome with the full measured edge, 34% at half of it, 63% with none, and 86% with a negative edge — so belief that the edge is at least half of measured falls from 47% to 27%, and a negative edge becomes the single likeliest case (28%).
+
+**If rules were broken**, it says little about the edge and a lot about execution, as in September.
+
+**$10K 1-Step Flex** (new rules, 1.25% evaluation / 1.00% funded, withdraw above $100, 3% daily) — the fee barely matters between $99 and $159:
+
+| How the breach happened | Funded | Median, 6 / 12 months | Chance of profit, 12 months |
+|:--|--:|--:|--:|
+| Rules broken — edge untested | 78% | ~+$1,030 / ~+$2,500 | 73% |
+| Rules followed — breach counted | 52% | **−fee / −fee** | 46% |
+
+If the rules were followed, the next attempt is more likely than not to cost exactly its fee. If they weren't, the 78% only applies to trading that follows them. **Either way the free move comes first:** log 20 compliant trades on a demo. That settles which row you are in before any money is spent — and if the demo goes well, it raises the odds of the paid attempt.
+
+**Lots on $10K** (stop-out loss including $5/lot commission equals the risk; round down):
+
+| Stop | 8p | 10p | 12p | 15p | 20p | 25p |
+|:--|--:|--:|--:|--:|--:|--:|
+| Evaluation 1.25% = $125 | 1.47 | 1.19 | 1.00 | 0.80 | 0.60 | 0.49 |
+| Funded 1.00% = $100 | 1.17 | 0.95 | 0.80 | 0.64 | 0.48 | 0.39 |
+
 ## Buying another evaluation
 
 The −7.1% says very little about the edge — only 2 of 25 trades were the system. So the conditional table from 29 Sep ("70% chance to lose the fee") does not apply to a breach caused by breaches.

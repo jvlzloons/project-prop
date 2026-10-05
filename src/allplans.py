@@ -283,7 +283,7 @@ def simulate_flex1(r_pop, tpd, *, eval_risk, master_risk, cycle="bi-weekly",
 
 def simulate_flex1_campaign(r_pop, tpd, *, account, prices, eval_risk=0.0125, master_risk=0.01,
                             edge_fraction=0.5, funded_edge_scale=0.440 / 0.482,
-                            horizon=125, sims=6000, seed=137):
+                            horizon=125, sims=6000, seed=137, return_raw=False):
     """1-Step Flex under the new rules, with evaluation re-buys or resets.
 
     `prices` lists what each attempt costs, e.g. [255, 204] = a purchase plus
@@ -350,6 +350,8 @@ def simulate_flex1_campaign(r_pop, tpd, *, account, prices, eval_risk=0.0125, ma
         funded_any += funded
         nets.append(cash - spent)
     nets.sort()
+    if return_raw:
+        return nets, funded_any
     return {"p_funded": funded_any / sims, "median": nets[len(nets) // 2],
             "mean": statistics.mean(nets), "p_profit": sum(1 for x in nets if x > 0) / sims,
             "p10": nets[int(0.10 * sims)]}

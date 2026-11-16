@@ -217,11 +217,33 @@ What it says a lot about is execution, so execution is the gate:
 
 > **No new evaluation until 20 consecutive fully compliant trades are logged** — on this account, or on a free demo if it breaches. Those 20 trades are also the first honest test of the edge on this broker.
 
+## Funded account: breach risk at 1% (16 Nov 2026)
+
+From the 76 trades that fit the rules: $10K funded, static 10% max loss, two losses end the day, payouts every two weeks when profit is at least 1% (80% split). Chance of breaching within 12 months, by how much profit is left in the account at each payout:
+
+| True edge | Withdraw all | Keep 3% in | Keep 5% in | Paid at least once (withdraw all) | Average payouts, 12 months (withdraw all) |
+|:--|--:|--:|--:|--:|--:|
+| Full measured (+0.48R) | 23% | 12% | 9% | 97% | $8,800 |
+| **Half — planning case (+0.24R)** | **58%** | **43%** | **36%** | 87% | $4,300 |
+| Quarter (+0.12R) | 75% | 60% | 55% | 78% | $2,600 |
+| None (0R after costs) | 87% | 79% | 74% | 66% | $1,500 |
+| Negative (−0.24R) | 98% | 97% | 94% | 36% | $360 |
+
+Planning case over time, withdrawing all: 4% breach in the first month, 23% by three months, 40% by six.
+
+Risk per trade, planning case — breach within 12 months (withdraw all / keep 3% in) and average payouts: **0.5%** 19% / 13%, $2,500 · **1%** 58% / 43%, $4,300 · **1.5%** 82% / 67%, $4,100.
+
+- Withdrawing everything puts the account back at 10% from the floor every two weeks. Leaving 5% in makes it 15%, which cuts the planning-case breach odds from 58% to 36% for the same average payouts — if the firm lets you withdraw less than your full profit.
+- At 1%, the daily limit (3% or 5%) makes no difference while two losses end the day.
+- Payouts made before a breach are kept: in the planning case, 87% of accounts pay at least once.
+
 ## Reproduce
 
 ```bash
 python3 -c "import sys; sys.path.insert(0,'src'); from system import *; \
   [print(t['symbol'], w) for t,w in audit_september_plan(load_fundingpips('data/fundingpips_25k_phase1.csv'))]"
 ```
+
+Funded-account breach odds: `python3 src/funded.py`.
 
 Assumes the export's timestamps are UTC+8, like the original The5ers export. If they are server time, the 08:00 UTC figures move.

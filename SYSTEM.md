@@ -237,6 +237,23 @@ Risk per trade, planning case — breach within 12 months (withdraw all / keep 3
 - At 1%, the daily limit (3% or 5%) makes no difference while two losses end the day.
 - Payouts made before a breach are kept: in the planning case, 87% of accounts pay at least once.
 
+## Breakout (crypto) — adapting the rules (4 Dec 2026)
+
+$25K 1-Step plans: Classic $215 (10% target, 6% drawdown), Pro $150 (12%, 5%), Turbo $95 (9%, 3%); all 3% daily, static drawdown, no time limit, payouts on demand at 80%. **The edge was measured on EUR/USD and GBP/USD; nothing shows it carries over to crypto.** Rows below are "if it did", with +0.05R of extra cost per trade.
+
+| Plan | No edge, no costs: pass / EV per $1 | Planning case: pass / paid / median net |
+|:--|--:|--:|
+| Breakout Classic (0.75% eval, 0.5% funded, 3% buffer) | 38% / 1.09 | 68% / 59% / +$1,400 |
+| Breakout Pro (0.75%, 0.75%, 2.5% buffer) | 29% / 0.96 | 63% / 51% / +$200 |
+| Breakout Turbo (0.5%, 0.5%, 1.5% buffer) | 25% / 0.58 | 56% / 45% / −$95 |
+| FundingPips 1-Step Flex (1.5%, 6% buffer), for scale | 50% / 3.71 | 78% / 67% / +$7,100 |
+
+- **Risk scales with the drawdown, not the account:** 0.75% on Classic is the same eight losses of room that 1.5% is on a 12% drawdown. Funded: 0.5% and leave 3% in (funded breach 21% instead of 39%).
+- **Stops are a percentage of price, and fees set the minimum:** 7 bps round trip is 0.07R on a 1% stop and 0.35R on a 0.2% stop. Keep stops at 0.7% or wider. Size = risk ÷ (stop% + 0.07%).
+- **Cost decides it:** Classic planning-case pass rate is 74% / 68% / 60% / 45% at +0 / 0.05 / 0.10 / 0.20R of extra cost.
+
+Reproduce: `python3 src/breakout.py`.
+
 ## Reproduce
 
 ```bash

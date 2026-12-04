@@ -600,6 +600,7 @@ Edit `PRICES`, `BUDGET`, `RULES` and `DEADLINE` at the top of `src/plan.py` to r
 | `NO_EDGE.md` | Which challenge and what risk when no edge is proven — no trade data used |
 | `src/noedge.py` | Generic no-edge trader: challenge comparison, costs, risk under edge uncertainty, updating on a breach |
 | `src/funded.py` | Breach odds and payouts on a funded account from the rule-fitting history, by risk, edge and payout buffer |
+| `src/breakout.py` | Breakout crypto 1-Step plans under the same trade history: plan comparison, risk, buffer and cost sensitivity |
 | `campaign-brief.html` | Standalone visual brief — charts + full write-up ([published](https://claude.ai/code/artifact/df5b5c00-30f6-440c-81af-22330ff3dc7d)) |
 | `src/analyze.py` | Edge, segmentation, regime detection, dedup |
 | `src/report.py` | Builds `results.json` |

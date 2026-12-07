@@ -61,12 +61,16 @@ def simulate(plan, pop, tpd, *, eval_risk, funded_risk, edge_fraction, extra_cos
             return False
 
         ok = None
-        while day < horizon and ok is None:
-            day += 1
-            if trade_day():
-                ok = False
-            elif eq >= plan["target"]:
-                ok = True
+        for target in plan.get("targets") or (plan["target"],):    # each phase starts flat
+            eq, ok = 0.0, None
+            while day < horizon and ok is None:
+                day += 1
+                if trade_day():
+                    ok = False
+                elif eq >= target:
+                    ok = True
+            if not ok:
+                break
         cash = 0.0
         if ok:
             passed += 1

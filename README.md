@@ -16,6 +16,12 @@
 
 </div>
 
+## Planner
+
+`docs/index.html` is a one-page planner: pick an account, fee, budget and risk per trade, and it simulates a year from the rule-fitting trade history in the browser. Open the file directly, or serve it with GitHub Pages (Settings → Pages → Deploy from a branch → this branch, `/docs`). A Pages site is public even when the repository is private, and private repositories need a paid GitHub plan for Pages.
+
+Rebuild after changing `ui/planner.html` or the trade data: `python3 src/build_ui.py`, then `node tests/test_ui.mjs`.
+
 ---
 
 ## 🎯 The Verdict
@@ -602,6 +608,8 @@ Edit `PRICES`, `BUDGET`, `RULES` and `DEADLINE` at the top of `src/plan.py` to r
 | `src/funded.py` | Breach odds and payouts on a funded account from the rule-fitting history, by risk, edge and payout buffer |
 | `src/breakout.py` | Breakout crypto 1-Step plans under the same trade history: plan comparison, risk, buffer and cost sensitivity |
 | `src/fp_dec.py` | FundingPips $25K line-up of 7 Dec 2026 (incl. Lite plans) under the same trade history |
+| `ui/planner.html`, `src/build_ui.py` | The planner page and its build step; output is `docs/index.html` |
+| `tests/test_ui.mjs` | Runs the page's simulation under Node and checks it against the Python model |
 | `campaign-brief.html` | Standalone visual brief — charts + full write-up ([published](https://claude.ai/code/artifact/df5b5c00-30f6-440c-81af-22330ff3dc7d)) |
 | `src/analyze.py` | Edge, segmentation, regime detection, dedup |
 | `src/report.py` | Builds `results.json` |

@@ -1,0 +1,541 @@
+<title>Prop account planner</title>
+<meta name="claude:search" content="A planner for prop-firm trading evaluations. Pick an account, fee, budget and risk per trade, and it simulates a year of trading from a real trade history to show the chance of a payout, the chance of ending ahead, and typical results. Includes lot sizes, account levels and daily-limit rules. A Monte Carlo calculator for funded-account challenges.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: a desk ticket. Inputs in a narrow left rail, the answer on the right, summary before detail. */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --sunk: #eaeef3; --ink: #17212c; --muted: #5a6877; --line: #d9e0e8;
+  --accent: #1d5fc4; --accent-ink: #ffffff; --series: #257de0; --series-quiet: #a9b4c1;
+  --good: #1a7a4a; --warn: #a86a12; --bad: #b93a2b; --good-bg: #e3f3ea; --warn-bg: #f8ecd6; --bad-bg: #f9e4e0;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: Inter, "Segoe UI", system-ui, sans-serif;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141a; --surface: #171e27; --sunk: #1f2833; --ink: #e7ecf2; --muted: #93a1b0; --line: #2b3643;
+    --accent: #6aa6f6; --accent-ink: #0c1420; --series: #338ced; --series-quiet: #4a5868;
+    --good: #55c58a; --warn: #e0a84c; --bad: #f08273; --good-bg: #16301f; --warn-bg: #33270f; --bad-bg: #3a1c17;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141a; --surface: #171e27; --sunk: #1f2833; --ink: #e7ecf2; --muted: #93a1b0; --line: #2b3643;
+  --accent: #6aa6f6; --accent-ink: #0c1420; --series: #338ced; --series-quiet: #4a5868;
+  --good: #55c58a; --warn: #e0a84c; --bad: #f08273; --good-bg: #16301f; --warn-bg: #33270f; --bad-bg: #3a1c17;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+h1 { font-size: 1.7rem; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 1.05rem; font-weight: 600; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 65ch; margin-top: 6px; }
+.grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; margin-top: 24px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
+.rail { display: flex; flex-direction: column; gap: 14px; }
+.results { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+legend { font-family: var(--font-display); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); padding: 0; margin-bottom: 8px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); min-width: 0; }
+label.check { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; }
+input[type="number"], select { width: 100%; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 7px; padding: 7px 9px; min-width: 0; }
+input:focus-visible, select:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { font-size: 0.8rem; color: var(--muted); }
+details > summary { cursor: pointer; font-size: 0.88rem; color: var(--accent); font-weight: 500; }
+details[open] > summary { margin-bottom: 10px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2px 0; }
+
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.levels div { padding: 12px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; min-width: 0; }
+.levels dt, .tile dt { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.levels dd { margin: 2px 0 0; font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; }
+.levels small, .tile small { display: block; color: var(--muted); font-size: 0.78rem; font-family: var(--font-body); font-weight: 400; }
+dl { margin: 0; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+@media (max-width: 480px) { .tiles { grid-template-columns: 1fr 1fr; } }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; min-width: 0; }
+.tile dd { margin: 4px 0 0; font-family: var(--font-display); font-size: 1.65rem; font-weight: 600; line-height: 1.15; }
+.tile.lead { border-color: var(--accent); }
+.head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.head p { color: var(--muted); font-size: 0.85rem; }
+
+.bars { display: grid; grid-template-columns: max-content minmax(0, 1fr) 3.2em; gap: 7px 12px; align-items: center; font-size: 0.88rem; }
+.bars .grp { grid-column: 1 / -1; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.bars .track { height: 14px; background: var(--sunk); border-radius: 4px; overflow: hidden; }
+.bars .fill { height: 100%; background: var(--series); border-radius: 0 4px 4px 0; min-width: 0; }
+.bars .fill.quiet { background: var(--series-quiet); }
+.bars .val { text-align: right; }
+@media (max-width: 480px) { .bars { grid-template-columns: minmax(0, 1fr) 3.2em; } .bars .lab { grid-column: 1 / -1; margin-bottom: -4px; } }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; white-space: normal; vertical-align: bottom; }
+tbody tr.on { background: var(--sunk); }
+tbody tr.on td:first-child { font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+tbody tr:last-child td { border-bottom: 0; }
+td small { color: var(--muted); }
+
+.notes { display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.notes li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; }
+.pill { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-top: 2px; }
+.pill.ok { color: var(--good); background: var(--good-bg); } .pill.warn { color: var(--warn); background: var(--warn-bg); }
+.pill.bad { color: var(--bad); background: var(--bad-bg); }
+.fine { color: var(--muted); font-size: 0.84rem; max-width: 75ch; }
+.fine p + p { margin-top: 6px; }
+.busy { opacity: 0.55; transition: opacity 0.15s; }
+@media (prefers-reduced-motion: reduce) { .busy { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Prop account planner</h1>
+    <p class="lede">Set the account, the budget and how you trade. The planner replays a year of trading thousands of times, drawing from your own trade history, and shows how often the plan pays.</p>
+  </header>
+
+  <div class="grid">
+    <form class="rail" id="form" autocomplete="off">
+      <div class="panel">
+        <fieldset>
+          <legend>Account</legend>
+          <label class="f">Plan
+            <select id="preset"></select>
+          </label>
+          <div class="row">
+            <label class="f">First account size
+              <select id="size1"></select>
+            </label>
+            <label class="f">Fee paid ($)
+              <input type="number" id="fee1" min="0" step="0.01">
+            </label>
+          </div>
+          <label class="f">If it breaches
+            <select id="onFail">
+              <option value="backup">Buy a backup account</option>
+              <option value="same">Buy the same account again</option>
+              <option value="stop">Stop</option>
+            </select>
+          </label>
+          <div class="row" id="backupRow">
+            <label class="f">Backup size
+              <select id="size2"></select>
+            </label>
+            <label class="f">Backup fee ($)
+              <input type="number" id="fee2" min="0" step="0.01">
+            </label>
+          </div>
+          <label class="f">Budget for fees ($)
+            <input type="number" id="budget" min="0" step="10">
+          </label>
+          <details id="rulesBox">
+            <summary>Account rules</summary>
+            <fieldset>
+              <div class="row">
+                <label class="f">Phase 1 target (%)<input type="number" id="t1" min="1" max="50" step="0.5"></label>
+                <label class="f">Phase 2 target (%)<input type="number" id="t2" min="0" max="50" step="0.5"></label>
+              </div>
+              <div class="row">
+                <label class="f">Max loss (%)<input type="number" id="dd" min="1" max="50" step="0.5"></label>
+                <label class="f">Daily loss (%)<input type="number" id="daily" min="0.5" max="20" step="0.5"></label>
+              </div>
+              <div class="row">
+                <label class="f">Profit split (%)<input type="number" id="split" min="10" max="100" step="5"></label>
+                <label class="f">Days between payouts<input type="number" id="cycle" min="1" max="30" step="1"></label>
+              </div>
+              <p class="hint">Phase 2 at 0 means a one-step plan. Max loss is fixed from the starting balance.</p>
+            </fieldset>
+          </details>
+        </fieldset>
+      </div>
+
+      <div class="panel">
+        <fieldset>
+          <legend>How you trade</legend>
+          <div class="row">
+            <label class="f">Risk per trade, evaluation (%)<input type="number" id="riskEval" min="0.1" max="5" step="0.05"></label>
+            <label class="f">Risk per trade, funded (%)<input type="number" id="riskFunded" min="0.1" max="5" step="0.05"></label>
+          </div>
+          <label class="f">Daily stop
+            <select id="lossStop">
+              <option value="1">One loss ends the day</option>
+              <option value="2">Two losses end the day</option>
+              <option value="0">No daily stop</option>
+            </select>
+          </label>
+          <label class="f">Profit left in the funded account at each payout (%)
+            <input type="number" id="buffer" min="0" max="20" step="0.5">
+          </label>
+          <hr>
+          <div class="row">
+            <label class="f">Commission per lot ($)<input type="number" id="commission" min="0" max="50" step="0.5"></label>
+            <label class="f">Typical stop (pips)<input type="number" id="stop" min="1" max="200" step="0.5"></label>
+          </div>
+          <p class="hint" id="costHint"></p>
+        </fieldset>
+      </div>
+
+      <div class="panel">
+        <fieldset>
+          <legend>Assumption</legend>
+          <label class="f">Your true edge
+            <select id="edge"></select>
+          </label>
+          <label class="f">Months to simulate
+            <input type="number" id="months" min="1" max="24" step="1">
+          </label>
+          <p class="hint" id="edgeHint"></p>
+        </fieldset>
+      </div>
+    </form>
+
+    <div class="results" id="results">
+      <dl class="levels" id="levels"></dl>
+
+      <dl class="tiles" id="tiles"></dl>
+
+      <section class="panel">
+        <div class="head"><h2>Where the year ends</h2><p id="barsNote"></p></div>
+        <div class="bars" id="bars" role="list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="head"><h2>If your edge is different</h2><p>Same plan, every edge assumption. The highlighted row is the one selected.</p></div>
+        <div class="scroll"><table id="edges">
+          <thead><tr><th>Your true edge</th><th>Passes first evaluation</th><th>No payout</th><th>Ends ahead</th><th>Typical result</th><th>Average result</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </section>
+
+      <section class="panel">
+        <div class="head"><h2>Rules this plan needs</h2></div>
+        <ul class="notes" id="notes"></ul>
+      </section>
+
+      <section class="panel">
+        <div class="head"><h2>Lot sizes</h2><p id="lotsNote"></p></div>
+        <div class="scroll"><table id="lots"><thead></thead><tbody></tbody></table></div>
+      </section>
+
+      <div class="fine" id="fine"></div>
+    </div>
+  </div>
+</div>
+
+<script id="data">
+const DATA = /*DATA*/null;
+</script>
+
+<script id="sim">
+// <sim> Pure simulation code: no DOM. tests/test_ui.mjs runs this block under Node.
+const WORST_LOSS_R = 1.35;          // largest historical loss was about 1.3R
+const BASE_COST_R = 0.04;           // commission share already inside the history ($4 a lot, ~10 pip stops)
+const EDGES = [
+  { key: "full", name: "Full measured edge", f: 1.0 },
+  { key: "half", name: "Half (planning case)", f: 0.5 },
+  { key: "quarter", name: "Quarter", f: 0.25 },
+  { key: "barely", name: "Barely profitable", f: 0.10 },
+  { key: "none", name: "No edge", f: 0.0 },
+  { key: "losing", name: "Slightly losing", f: -0.25 },
+];
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const avg = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
+
+// One simulated trader: resample the history, then set the win rate so the average equals the chosen share of the edge.
+function makeSampler(rng, pop, mean, fraction) {
+  const n = pop.length, wins = [], losses = [];
+  let sum = 0;
+  for (let i = 0; i < n; i++) { const r = pop[(rng() * n) | 0]; sum += r; (r > 0 ? wins : losses).push(r); }
+  if (!wins.length) wins.push(Math.max(...pop));
+  if (!losses.length) losses.push(Math.min(...pop));
+  const w = avg(wins), l = avg(losses);
+  const target = sum / n - mean * (1 - fraction);
+  const p = Math.min(0.95, Math.max(0.02, (target - l) / (w - l)));
+  return () => (rng() < p ? wins[(rng() * wins.length) | 0] : losses[(rng() * losses.length) | 0]);
+}
+
+function extraCost(commission, stopPips) {
+  return Math.max(0, commission / (stopPips * 10 + commission) - BASE_COST_R);
+}
+
+// cfg: accounts [{price,size}], onFail "backup"|"same"|"stop", budget, targets[], dd, daily, split, cycle,
+//      riskEval, riskFunded, lossStop (0 = none), buffer, cost, days, sims, seed
+function simulate(cfg, fraction, data) {
+  const rng = mulberry32(cfg.seed || 11);
+  const { pop, tpd, pTradeDay } = data, mean = avg(pop);
+  const maxLosses = cfg.lossStop || Infinity;
+  const nets = new Float64Array(cfg.sims);
+  let noPayout = 0, ahead = 0, firstPass = 0, spentSum = 0, paidSum = 0;
+  const firstDays = [];
+  for (let s = 0; s < cfg.sims; s++) {
+    const draw = makeSampler(rng, pop, mean, fraction);
+    let eq = 0, day = 0, spent = 0, paid = 0, k = 0;
+    const tradeDay = (risk) => {
+      if (rng() > pTradeDay) return false;
+      const start = eq, n = tpd[(rng() * tpd.length) | 0];
+      let losses = 0;
+      for (let i = 0; i < n; i++) {
+        if (eq - (start - cfg.daily) < (WORST_LOSS_R + cfg.cost) * risk) break;   // a worst-case loss could break today
+        const r = draw() - cfg.cost;
+        eq += r * risk;
+        if (eq <= -cfg.dd || eq <= start - cfg.daily) return true;
+        if (r < 0 && ++losses >= maxLosses) break;
+      }
+      return false;
+    };
+    while (day < cfg.days) {
+      let a = cfg.accounts[0];
+      if (k > 0) {
+        if (cfg.onFail === "stop") break;
+        if (cfg.onFail === "backup") a = cfg.accounts[1];
+      }
+      if (spent + a.price > cfg.budget + paid + 1e-9) break;
+      spent += a.price;
+      const isFirst = k === 0;
+      k++;
+      let ok = true;
+      for (const target of cfg.targets) {
+        eq = 0;
+        let res = null;
+        while (day < cfg.days && res === null) {
+          day++;
+          if (tradeDay(cfg.riskEval)) res = false; else if (eq >= target) res = true;
+        }
+        if (!res) { ok = false; break; }
+      }
+      if (!ok) continue;
+      if (isFirst) { firstPass++; firstDays.push(day); }
+      eq = 0;
+      const start = day;
+      while (day < cfg.days) {
+        day++;
+        if (tradeDay(cfg.riskFunded)) break;
+        if ((day - start) % cfg.cycle === 0 && eq - cfg.buffer >= 0.01) {
+          paid += (eq - cfg.buffer) * a.size * cfg.split;
+          eq = cfg.buffer;
+        }
+      }
+    }
+    const net = paid - spent;
+    nets[s] = net; spentSum += spent; paidSum += paid;
+    if (paid === 0) noPayout++;
+    if (net > 0) ahead++;
+  }
+  const sorted = Float64Array.from(nets).sort();
+  firstDays.sort((x, y) => x - y);
+  return {
+    pNoPayout: noPayout / cfg.sims, pAhead: ahead / cfg.sims, pFirstPass: firstPass / cfg.sims,
+    median: sorted[cfg.sims >> 1], mean: (paidSum - spentSum) / cfg.sims, avgSpent: spentSum / cfg.sims,
+    daysToPass: firstDays.length ? firstDays[firstDays.length >> 1] : null, nets: sorted,
+  };
+}
+// </sim>
+</script>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const money = (x, sign) => (sign && x > 0 ? "+" : x < 0 ? "−" : "") + "$" + Math.abs(Math.round(x)).toLocaleString("en-US");
+  const pct = (x) => Math.round(x * 100) + "%";
+  const SIZES = [5000, 6000, 10000, 15000, 25000, 50000, 100000, 200000];
+  // Rules and list prices as seen on each firm's pricing page in December 2026. Fees are editable.
+  const PRESETS = [
+    { key: "fp-flex-2", name: "FundingPips 1-Step Flex, 2% daily", t1: 12, t2: 0, dd: 12, daily: 2, split: 80, cycle: 10, fees: { 25000: 192, 50000: 269, 100000: 529 } },
+    { key: "fp-flex-3", name: "FundingPips 1-Step Flex, 3% daily", t1: 12, t2: 0, dd: 12, daily: 3, split: 80, cycle: 10, fees: { 25000: 255, 50000: 353 } },
+    { key: "fp-2std", name: "FundingPips 2-Step Standard", t1: 8, t2: 5, dd: 10, daily: 3, split: 80, cycle: 10, fees: { 25000: 160 } },
+    { key: "fp-2flex", name: "FundingPips 2-Step Flex", t1: 10, t2: 8, dd: 12, daily: 4, split: 80, cycle: 10, fees: { 25000: 175 } },
+    { key: "fp-2pro", name: "FundingPips 2-Step Pro", t1: 6, t2: 6, dd: 6, daily: 3, split: 80, cycle: 10, fees: { 25000: 145 } },
+    { key: "stellar-1", name: "Stellar 1-Step", t1: 10, t2: 0, dd: 6, daily: 3, split: 80, cycle: 5, fees: { 6000: 65.99, 15000: 129.99, 25000: 219.99, 50000: 329.99, 100000: 569.99, 200000: 1099.99 } },
+    { key: "bo-classic", name: "Breakout 1-Step Classic (crypto)", t1: 10, t2: 0, dd: 6, daily: 3, split: 80, cycle: 5, fees: { 25000: 215 } },
+    { key: "bo-pro", name: "Breakout 1-Step Pro (crypto)", t1: 12, t2: 0, dd: 5, daily: 3, split: 80, cycle: 5, fees: { 25000: 150 } },
+    { key: "bo-turbo", name: "Breakout 1-Step Turbo (crypto)", t1: 9, t2: 0, dd: 3, daily: 3, split: 80, cycle: 5, fees: { 25000: 95 } },
+    { key: "custom", name: "Custom rules" },
+  ];
+  // Opens on the plan as bought: a discounted $100K first, a full-price $50K held back as the backup.
+  const DEFAULTS = { preset: "fp-flex-2", size1: 100000, fee1: 412.62, onFail: "backup", size2: 50000, fee2: 269, budget: 700,
+    t1: 12, t2: 0, dd: 12, daily: 2, split: 80, cycle: 10, riskEval: 1, riskFunded: 0.5, lossStop: "1", buffer: 0,
+    commission: 5, stop: 8, edge: "half", months: 12 };
+  const FIELDS = Object.keys(DEFAULTS);
+  const STORE = "prop-planner-v1";
+
+  for (const p of PRESETS) $("preset").add(new Option(p.name, p.key));
+  for (const id of ["size1", "size2"]) for (const s of SIZES) $(id).add(new Option("$" + s / 1000 + "K", s));
+  const meanR = avg(DATA.pop);
+  for (const e of EDGES) {
+    const r = meanR * e.f;
+    $("edge").add(new Option(`${e.name} (${r >= 0 ? "+" : "−"}${Math.abs(r).toFixed(2)}R a trade)`, e.key));
+  }
+
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (e) { saved = {}; }
+  for (const f of FIELDS) $(f).value = saved[f] !== undefined ? saved[f] : DEFAULTS[f];
+
+  function read() {
+    const v = {};
+    for (const f of FIELDS) {
+      const el = $(f);
+      v[f] = el.type === "number" ? parseFloat(el.value) : el.value;
+      if (el.type === "number" && !isFinite(v[f])) v[f] = DEFAULTS[f];
+    }
+    v.size1 = +v.size1; v.size2 = +v.size2;
+    return v;
+  }
+
+  function applyPreset(which) {
+    const p = PRESETS.find((x) => x.key === $("preset").value);
+    if (!p || p.key === "custom") return;
+    if (which === "rules") for (const f of ["t1", "t2", "dd", "daily", "split", "cycle"]) $(f).value = p[f];
+    const fee = (id) => p.fees && p.fees[+$(id).value];
+    if (which === "rules" || which === "size1") { const f = fee("size1"); if (f !== undefined) $("fee1").value = f; }
+    if (which === "rules" || which === "size2") { const f = fee("size2"); if (f !== undefined) $("fee2").value = f; }
+  }
+
+  function config(v) {
+    const targets = [v.t1 / 100];
+    if (v.t2 > 0) targets.push(v.t2 / 100);
+    return {
+      accounts: [{ price: v.fee1, size: v.size1 }, { price: v.fee2, size: v.size2 }], onFail: v.onFail, budget: v.budget,
+      targets, dd: v.dd / 100, daily: v.daily / 100, split: v.split / 100, cycle: Math.max(1, Math.round(v.cycle)),
+      riskEval: v.riskEval / 100, riskFunded: v.riskFunded / 100, lossStop: +v.lossStop, buffer: v.buffer / 100,
+      cost: extraCost(v.commission, v.stop), days: Math.round(v.months * 250 / 12), sims: 4000, seed: 11,
+    };
+  }
+
+  function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+  function fill(node, children) { node.replaceChildren(...children); }
+
+  function render() {
+    const v = read(), cfg = config(v);
+    try { localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) { /* storage is optional */ }
+    $("backupRow").hidden = v.onFail !== "backup";
+
+    const res = EDGES.map((e) => ({ e, r: simulate(cfg, e.f, DATA) }));
+    const sel = res.find((x) => x.e.key === v.edge) || res[1], r = sel.r;
+
+    // account levels
+    const risk$ = v.size1 * cfg.riskEval, lossR = 1.1 + cfg.cost;
+    const lv = [
+      ["Target", money(v.size1 * (1 + cfg.targets[0])), `+${money(v.size1 * cfg.targets[0])} · ${(cfg.targets[0] / cfg.riskEval).toFixed(0)}R net`],
+      ["Breach level", money(v.size1 * (1 - cfg.dd)), `about ${Math.floor(cfg.dd / (cfg.riskEval * lossR))} full losses away`],
+      ["Daily loss limit", money(v.size1 * cfg.daily), `${v.daily}% of the account`],
+      ["Risk per trade", money(risk$), `${v.riskEval}% in the evaluation`],
+      ["Funded risk", money(v.size1 * cfg.riskFunded), `${v.riskFunded}% once funded`],
+    ];
+    fill($("levels"), lv.map(([k, val, sub]) => { const d = el("div"); d.append(el("dt", "", k)); const dd = el("dd", "", val); dd.append(el("small", "", sub)); d.append(dd); return d; }));
+
+    // headline tiles
+    const tiles = [
+      ["At least one payout", pct(1 - r.pNoPayout), `in ${v.months} months`, true],
+      ["Ends ahead", pct(r.pAhead), "payouts larger than fees"],
+      ["No payout at all", pct(r.pNoPayout), "every account fails or runs out of time"],
+      ["Typical result", money(r.median, true), "the middle outcome"],
+      ["Passes first evaluation", pct(r.pFirstPass), r.daysToPass ? `about ${r.daysToPass} trading days when it passes` : "rarely passes"],
+      ["Average spent on fees", money(r.avgSpent), `of a ${money(v.budget)} budget`],
+    ];
+    fill($("tiles"), tiles.map(([k, val, sub, lead]) => { const d = el("div", "tile" + (lead ? " lead" : "")); d.append(el("dt", "", k)); const dd = el("dd", "", val); dd.append(el("small", "", sub)); d.append(dd); return d; }));
+
+    // where the year ends
+    const cuts = [[-Infinity, -500, "Lost $500 or more"], [-500, -250, "Lost $250 to $500"], [-250, 0.0001, "Lost under $250"],
+      [0.0001, 1000, "Up to +$1,000"], [1000, 2500, "+$1,000 to +$2,500"], [2500, 5000, "+$2,500 to +$5,000"],
+      [5000, 10000, "+$5,000 to +$10,000"], [10000, 20000, "+$10,000 to +$20,000"], [20000, Infinity, "Over +$20,000"]];
+    const counts = cuts.map(([lo, hi]) => { let c = 0; for (const x of r.nets) if (x >= lo && x < hi) c++; return c; });
+    const top = Math.max(...counts) / cfg.sims;
+    const rows = [];
+    cuts.forEach(([lo, , label], i) => {
+      if (i === 0) rows.push(el("div", "grp", "Behind"));
+      if (i === 3) rows.push(el("div", "grp", "Ahead"));
+      const share = counts[i] / cfg.sims;
+      const lab = el("div", "lab", label), track = el("div", "track"), fillEl = el("div", "fill" + (lo < 0 ? " quiet" : ""));
+      fillEl.style.width = (top ? (share / top) * 100 : 0) + "%";
+      track.append(fillEl);
+      track.title = `${counts[i].toLocaleString("en-US")} of ${cfg.sims.toLocaleString("en-US")} simulated years`;
+      lab.setAttribute("role", "listitem");
+      rows.push(lab, track, el("div", "val", share > 0 && share < 0.005 ? "<1%" : pct(share)));
+    });
+    fill($("bars"), rows);
+    $("barsNote").textContent = `Payouts minus fees after ${v.months} months, at ${sel.e.name.toLowerCase()}.`;
+
+    // edge table
+    fill($("edges").tBodies[0], res.map(({ e, r }) => {
+      const tr = el("tr", e.key === sel.e.key ? "on" : "");
+      const first = el("td", "", e.name + " ");
+      const rr = meanR * e.f;
+      first.append(el("small", "", `${rr >= 0 ? "+" : "−"}${Math.abs(rr).toFixed(2)}R`));
+      tr.append(first, el("td", "", pct(r.pFirstPass)), el("td", "", pct(r.pNoPayout)), el("td", "", pct(r.pAhead)),
+        el("td", "", money(r.median, true)), el("td", "", money(r.mean, true)));
+      return tr;
+    }));
+
+    // rules
+    const worst = (WORST_LOSS_R + cfg.cost) * cfg.riskEval;
+    const fit = Math.floor(cfg.daily / worst + 1e-9);
+    const notes = [];
+    if (fit < 1) notes.push(["bad", "Risk too large", `One bad loss at ${v.riskEval}% could break the ${v.daily}% daily limit on its own. Lower the risk.`]);
+    else if (fit === 1) notes.push(["warn", "One loss a day", `Only one full loss fits inside the ${v.daily}% daily limit at ${v.riskEval}% risk. After a loss the day is over; after a win you can trade again.`]);
+    else notes.push(["ok", `${fit} losses fit`, `${fit} full losses fit inside the ${v.daily}% daily limit at ${v.riskEval}% risk.`]);
+    if (+v.lossStop === 0 || +v.lossStop > fit) notes.push(["warn", "Daily stop", `Your daily stop allows more losses than the limit can take. The planner stops the day before a trade could break the limit, and you have to do the same.`]);
+    notes.push(2 * worst <= cfg.daily ? ["ok", "Doubling fits", `A double-size trade (${(2 * v.riskEval).toFixed(2)}%) fits inside the daily limit as the first trade of the day.`]
+      : ["warn", "No doubling", `A double-size trade (${(2 * v.riskEval).toFixed(2)}%) does not fit inside the ${v.daily}% daily limit.`]);
+    if (v.stop < 8) notes.push(["warn", "Tight stops", `At ${v.stop} pips, commission is ${pct(v.commission / (v.stop * 10 + v.commission))} of each trade's risk. Your history was traded at about 10 pips.`]);
+    const total = v.fee1 + (v.onFail === "backup" ? v.fee2 : v.onFail === "same" ? v.fee1 : 0);
+    if (v.fee1 > v.budget) notes.push(["bad", "Over budget", `The first account costs more than the budget.`]);
+    else if (v.onFail !== "stop" && total > v.budget) notes.push(["warn", "One attempt", `The budget covers the first account only. A second attempt needs a payout first.`]);
+    else notes.push(["ok", "Budget", `Fees for ${v.onFail === "stop" ? "one attempt" : "two attempts"} come to ${money(total)} of the ${money(v.budget)} budget.`]);
+    if (v.onFail === "backup") notes.push(["ok", "Backup", `Buy the backup only after the first account breaches, and trade them one at a time. The same trades on both pass or fail together.`]);
+    fill($("notes"), notes.map(([cls, tag, text]) => { const li = el("li"); li.append(el("span", "pill " + cls, tag), el("span", "", text)); return li; }));
+
+    // lot sizes
+    const stops = [8, 10, 12, 15, 20, 25];
+    const lots = (usd, s) => (Math.floor(usd / (s * 10 + v.commission) * 100) / 100).toFixed(2);
+    const hr = el("tr"); hr.append(el("th", "", "Stop"), ...stops.map((s) => el("th", "", s + " pips")));
+    fill($("lots").tHead, [hr]);
+    const line = (name, usd) => { const tr = el("tr"); tr.append(el("td", "", `${name} (${money(usd)})`), ...stops.map((s) => el("td", "", lots(usd, s)))); return tr; };
+    fill($("lots").tBodies[0], [line("Evaluation", risk$), line("Funded", v.size1 * cfg.riskFunded)]);
+    $("lotsNote").textContent = `A stop-out, commission included, equals the risk. Rounded down. EUR/USD and GBP/USD at $10 a pip per lot.`;
+
+    $("costHint").textContent = `Commission is ${pct(v.commission / (v.stop * 10 + v.commission))} of each trade's risk at this stop. The history already carries about 4%, so the planner adds ${cfg.cost.toFixed(3)}R a trade.`;
+    $("edgeHint").textContent = `The history averages +${meanR.toFixed(2)}R a trade over ${DATA.pop.length} trades. Half is the planning case because those trades were picked after the fact.`;
+    fill($("fine"), [
+      el("p", "", `Built from ${DATA.pop.length} trades that fit the rules (EUR/USD and GBP/USD, no entries 08:00–08:59 UTC), about ${DATA.perWeekday.toFixed(1)} trades a weekday. Each simulated year resamples those trades, so the odds include not knowing the edge exactly. ${cfg.sims.toLocaleString("en-US")} years per row.`),
+      el("p", "", `Payouts happen every ${cfg.cycle} trading days when profit is at least 1% above the amount left in the account. The next account is bought the day after a breach while the budget, plus any payouts received, covers the fee. Crypto plans charge fees differently from the commission model here.`),
+      el("p", "", `"Ends ahead" counts fees and payouts only. It ignores the value of an account still open at the end.`),
+    ]);
+  }
+
+  let timer = 0;
+  function queue() {
+    $("results").classList.add("busy");
+    clearTimeout(timer);
+    timer = setTimeout(() => { render(); $("results").classList.remove("busy"); }, 180);
+  }
+  $("form").addEventListener("submit", (e) => e.preventDefault());
+  $("form").addEventListener("input", (e) => {
+    const id = e.target.id;
+    if (id === "preset") applyPreset("rules");
+    else if (id === "size1" || id === "size2") applyPreset(id);
+    else if (["t1", "t2", "dd", "daily", "split", "cycle"].includes(id)) $("preset").value = "custom";
+    queue();
+  });
+  render();
+})();
+</script>
